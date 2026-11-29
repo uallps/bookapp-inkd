@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "inkd" "inkd Notas" "inkd Prestamos" "inkd FechasLectura" "inkd Completo"; do
+          for scheme in "inkd" "inkd Notas" "inkd Categorias" "inkd Prestamos" "inkd FechasLectura" "inkd Completo"; do
             xcodebuild -project inkd.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -80,6 +80,8 @@ jobs:
         run: ./.github/scripts/windows-ui.ps1
       - name: Arrancar y probar la interfaz (producto completo)
         run: ./.github/scripts/windows-ui-completo.ps1
+      - name: Arrancar y probar la interfaz (categorías)
+        run: ./.github/scripts/windows-ui-categorias.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
