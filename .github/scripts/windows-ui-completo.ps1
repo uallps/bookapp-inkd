@@ -9,7 +9,9 @@ $bin = swift build --product inkd --traits $traits --show-bin-path
 
 # Empezar sin libros guardados (¡en local borra tu biblioteca de Documentos!) ni ajustes
 # (UserDefaults en Windows: %LOCALAPPDATA%\inkd.exe.plist).
-Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "books.json") -ErrorAction SilentlyContinue
+foreach ($f in "books", "notes", "categories", "loans", "reading-dates") {
+    Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
+}
 Remove-Item (Join-Path $env:LOCALAPPDATA "inkd.exe.plist") -ErrorAction SilentlyContinue
 
 function Count-Text([string]$text) { @(Get-Controls $w | Where-Object { $_.Text -eq $text }).Count }

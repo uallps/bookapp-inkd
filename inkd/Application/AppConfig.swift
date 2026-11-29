@@ -5,8 +5,8 @@ import Observation
 /// Es configuración de la aplicación, no datos de los libros. Cada flag se guarda en
 /// UserDefaults al cambiar, así que se conserva al cerrar y volver a abrir la app.
 ///
-/// Como en la plantilla, los flags existen en todos los productos; solo el producto
-/// que tiene la característica los usa y muestra su interruptor en Ajustes.
+/// Como en la plantilla, los flags existen en todos los productos; solo los usa el
+/// plugin de cada característica, que además aporta su interruptor a Ajustes.
 @Observable
 final class AppConfig {
     /// F2: mostrar el resumen de notas y citas en la lista.

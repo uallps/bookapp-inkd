@@ -16,7 +16,7 @@ swift build --product inkd "${TRAITS[@]}" || exit 1
 BIN="$(swift build --product inkd "${TRAITS[@]}" --show-bin-path)/inkd"
 
 # Empezar sin datos guardados: libros (JSON) y ajustes (UserDefaults).
-rm -f ~/Documents/books.json ~/.config/inkd.plist
+rm -f ~/Documents/{books,notes,categories,loans,reading-dates}.json ~/.config/inkd.plist
 
 start() { "$BIN" > "$OUT/app.log" 2>&1 & APP=$!; sleep 5; }
 shot()  { import -window root "$OUT/$1.png"; echo "captura: $OUT/$1.png"; }

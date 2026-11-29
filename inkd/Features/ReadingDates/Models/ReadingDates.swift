@@ -1,13 +1,18 @@
+#if FechasLectura
 import Foundation
 
 /// O2 Fechas de lectura: cuándo se empezó y se terminó un libro.
-/// Los datos (`startedAt`, `finishedAt`) están en `Book`; aquí, las reglas.
-extension Book {
-    /// Ajusta las fechas tras un cambio de estado. Lo llama el ViewModel con el estado anterior:
+struct ReadingDates: Codable, Equatable {
+    var startedAt: Date?
+    var finishedAt: Date?
+
+    var isEmpty: Bool { startedAt == nil && finishedAt == nil }
+
+    /// Ajusta las fechas tras un cambio de estado:
     /// - Por leer: sin fechas.
     /// - Leyendo: fecha de inicio (si no la tenía) y sin fecha de fin.
     /// - Leído: fecha de fin (y de inicio, si faltaba).
-    mutating func updateReadingDates(from oldStatus: ReadingStatus, now: Date = Date()) {
+    mutating func update(to status: ReadingStatus, from oldStatus: ReadingStatus, now: Date = Date()) {
         guard status != oldStatus else { return }
         switch status {
         case .toRead:
@@ -39,7 +44,7 @@ extension Book {
     }
 
     /// Resumen para la fila de la biblioteca («Leído el 15 oct 2026»), o `nil` si no hay fechas.
-    var readingDatesSummary: String? {
+    func summary(for status: ReadingStatus) -> String? {
         if status == .read, let finishedAt {
             return "Leído el \(finishedAt.formatted(date: .abbreviated, time: .omitted))"
         }
@@ -49,3 +54,4 @@ extension Book {
         return nil
     }
 }
+#endif

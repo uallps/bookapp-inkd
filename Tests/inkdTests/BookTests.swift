@@ -24,7 +24,6 @@ struct BookTests {
         let book = Book(title: "Dune")
         #expect(book.status == .toRead)
         #expect(book.author == nil)
-        #expect(book.notes.isEmpty)
     }
 
     @Test func cadaLibroTieneSuPropioIdentificador() {
@@ -38,15 +37,13 @@ struct BookTests {
     }
 
     @Test func codableDevuelveElMismoLibro() throws {
-        var book = Book(title: "Dune", author: "Frank Herbert", status: .reading)
-        book.loanedTo = "Lucía"
+        let book = Book(title: "Dune", author: "Frank Herbert", status: .reading)
         let data = try JSONEncoder().encode(book)
         let decoded = try JSONDecoder().decode(Book.self, from: data)
         #expect(decoded.id == book.id)
         #expect(decoded.title == "Dune")
         #expect(decoded.author == "Frank Herbert")
         #expect(decoded.status == .reading)
-        #expect(decoded.loanedTo == "Lucía")
     }
 
     @Test func unJsonAntiguoSoloConTituloSeLeeConValoresPorDefecto() throws {
@@ -54,8 +51,12 @@ struct BookTests {
         let book = try JSONDecoder().decode(Book.self, from: json)
         #expect(book.title == "Antiguo")
         #expect(book.status == .toRead)
-        #expect(book.notes.isEmpty)
         #expect(book.author == nil)
+    }
+
+    @Test func unJsonConDatosDeCaracteristicasAntiguosSeSigueLeyendo() throws {
+        let json = Data(#"{"title": "Antiguo", "loanedTo": "Lucía", "category": "Novela"}"#.utf8)
+        #expect(try JSONDecoder().decode(Book.self, from: json).title == "Antiguo")
     }
 
     @Test func unJsonSinTituloNoSeLee() {
