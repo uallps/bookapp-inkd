@@ -16,17 +16,55 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 
 ## Productos
 
-| Producto | Xcode (Mac) | Linux y Windows |
-|---|---|---|
-| Base (núcleo) | scheme `inkd` | `swift run inkd` |
-| Notas y citas (F2) | scheme `inkd Notas` | `swift run --traits Notas inkd` |
-| Categorías (F3) | — (solo en `Completo`) | `swift run --traits Categorias inkd` |
-| Préstamos | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
-| Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
-| Completo | scheme `inkd Completo` | `swift run --traits Notas,Categorias,Prestamos,FechasLectura inkd` |
+Un producto es una selección de características, y cada característica es un plugin:
 
-Cada característica opcional añade su trait en `Package.swift` y un target en Xcode con el
-trait en *Active Compilation Conditions*.
+| Producto | Categorías (F3) | Notas (F2) | Préstamos | Fechas de lectura | Xcode (Mac) | Linux y Windows |
+|---|---|---|---|---|---|---|
+| Base | | | | | scheme `inkd` | `swift run inkd` |
+| Notas | | ✓ | | | scheme `inkd Notas` | `swift run --traits Notas inkd` |
+| Categorias | ✓ | | | | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
+| Prestamos | | | ✓ | | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
+| FechasLectura | | | | ✓ | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
+| Completo (el «Premium») | ✓ | ✓ | ✓ | ✓ | scheme `inkd Completo` | `swift run --traits Completo inkd` |
+
+Pendientes de implementar: F1, F4, F5 y el resto de características originales.
+
+## Arquitectura: plugins (sesiones 7 y 8)
+
+```
+inkd/
+├── Application/       punto de entrada (registra los plugins del producto), AppConfig, tema
+├── Core/              Book, ViewModel y vistas básicas: no nombran ninguna característica
+├── Features/<Nombre>/ un plugin por característica: sus datos, sus reglas y sus vistas
+└── Infrastructure/
+    ├── Persistence/   BookStorageProvider (JSON, SwiftData)
+    └── Plugins/       protocolos, registro y almacenamiento de los plugins
+```
+
+| Protocolo | Para qué |
+|---|---|
+| `DataPlugin` | Datos propios; el registro avisa al borrar un libro o cambiar su estado |
+| `ViewPlugin` | Vistas en la fila, el detalle y Ajustes |
+| `LibraryFilterPlugin` | Controles encima de la lista y filtrado de la biblioteca |
+
+El diagrama de clases está en [docs/plugins.puml](docs/plugins.puml).
+
+### Cómo añadir una característica
+
+1. Crear `inkd/Features/<Nombre>/` con su plugin (usa `PluginData` para guardar sus datos),
+   todo dentro de `#if <Nombre>`. `Book` no se toca.
+2. Registrarlo en `InkdApp.init()`, dentro de `#if <Nombre>`.
+3. Añadir el trait en `Package.swift` (y a `enabledTraits` de `Completo`).
+4. Añadir el target en Xcode con el trait en *Active Compilation Conditions* (y la
+   condición también en `inkd Completo`).
+5. Añadir su flag en `AppConfig`, sus tests, y el producto en `productos.yml` y en esta tabla.
+
+## Integración y entrega continuas (sesión 9)
+
+- [ci.yml](.github/workflows/ci.yml): en cada push compila, pasa los tests y prueba la interfaz.
+- [productos.yml](.github/workflows/productos.yml): en cada PR y push a `main` compila todos los
+  productos en los tres sistemas y guarda paquetes y capturas. Al subir una etiqueta `v*` crea
+  la release. Avisa en Discord si el repositorio tiene el secreto `DISCORD_WEBHOOK`.
 
 ## Almacenamiento (desde la sesión 7)
 
@@ -36,6 +74,10 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 |---|---|---|
 | JSON | `books.json` en la carpeta Documentos | Por defecto, en los tres sistemas |
 | SwiftData | `inkd.store` en Application Support | Ajustes → Almacenamiento (solo macOS e iOS) |
+
+Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `categories.json`,
+`notes.json`, `loans.json` y `reading-dates.json`. Los datos de características que hubiera
+dentro de un `books.json` anterior a los plugins ya no se leen.
 
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
 así que en Linux y Windows no se compila y la app guarda siempre en JSON.
@@ -48,7 +90,7 @@ ejecutan; las de cada característica están dentro de su `#if` y solo con su tr
 ```sh
 swift test                                              # núcleo
 swift test --traits Notas,Categorias                    # núcleo + F2 + F3
-swift test --traits Notas,Categorias,Prestamos,FechasLectura   # todo
+swift test --traits Completo                            # todo
 ```
 
 La CI las ejecuta en Linux y Windows en cada push. Las pruebas del almacenamiento usan
