@@ -15,8 +15,7 @@ struct JSONStorageProviderTests {
         defer { borrar(filename) }
         let almacen = JSONStorageProvider(filename: filename)
 
-        var libro = Book(title: "Dune", author: "Frank Herbert", status: .reading)
-        libro.loanedTo = "Lucía"
+        let libro = Book(title: "Dune", author: "Frank Herbert", status: .reading)
         try await almacen.saveBooks(books: [libro, Book(title: "Emma")])
 
         let leidos = try await almacen.loadBooks()
@@ -24,7 +23,6 @@ struct JSONStorageProviderTests {
         #expect(leidos[0].id == libro.id)
         #expect(leidos[0].title == "Dune")
         #expect(leidos[0].status == .reading)
-        #expect(leidos[0].loanedTo == "Lucía")
         #expect(leidos[1].title == "Emma")
     }
 

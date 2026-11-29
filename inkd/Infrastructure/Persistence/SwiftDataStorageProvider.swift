@@ -6,20 +6,13 @@ import SwiftData
 
 /// Cómo guarda SwiftData un libro. `Book` sigue siendo un struct que usan las vistas
 /// y el ViewModel; esta clase solo la conoce el almacenamiento.
-/// Incluye los datos de todas las características (notas, préstamo, fechas) para que
-/// cualquier producto guarde y lea lo mismo, igual que con books.json.
+/// Solo los datos del núcleo: lo de cada característica lo guarda su plugin.
 @Model
 final class BookEntity {
     @Attribute(.unique) var id: UUID
     var title: String
     var author: String?
     var status: ReadingStatus
-    var notes: [Note]
-    var loanedTo: String?
-    var loanDate: Date?
-    var startedAt: Date?
-    var finishedAt: Date?
-    var category: String?
     /// SwiftData no guarda el orden de la lista: lo guardamos nosotros.
     var position: Int
 
@@ -28,12 +21,6 @@ final class BookEntity {
         title = book.title
         author = book.author
         status = book.status
-        notes = book.notes
-        loanedTo = book.loanedTo
-        loanDate = book.loanDate
-        startedAt = book.startedAt
-        finishedAt = book.finishedAt
-        category = book.category
         self.position = position
     }
 
@@ -42,21 +29,12 @@ final class BookEntity {
         title = book.title
         author = book.author
         status = book.status
-        notes = book.notes
-        loanedTo = book.loanedTo
-        loanDate = book.loanDate
-        startedAt = book.startedAt
-        finishedAt = book.finishedAt
-        category = book.category
         self.position = position
     }
 
     /// El libro que usan las vistas.
     var book: Book {
-        Book(
-            id: id, title: title, author: author, status: status, notes: notes,
-            loanedTo: loanedTo, loanDate: loanDate, startedAt: startedAt, finishedAt: finishedAt,
-            category: category)
+        Book(id: id, title: title, author: author, status: status)
     }
 }
 

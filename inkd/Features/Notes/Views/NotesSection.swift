@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// Lo que se está escribiendo en la sección de notas de un libro: el formulario de alta
-/// y los textos que se están editando. Lo guarda `BookDetailView` en un `@State`.
+/// y los textos que se están editando. Lo guarda `NotesPlugin`.
 ///
 /// ¿Por qué no un `@State` en `NotesSection`? En Windows, SwiftOpenUI construye más tarde
 /// las vistas con estado (`@State` o un objeto `@Observable` guardado) que están dentro de
@@ -16,20 +16,29 @@ struct NotesDraft {
     var editing: [UUID: String] = [:]
 }
 
+extension NoteKind {
+    /// Color del tipo de anotación.
+    var color: Color {
+        switch self {
+        case .note: return .secondary
+        case .quote: return .inkdAccent
+        }
+    }
+}
+
 /// F2: sección «Notas y citas» del detalle de un libro: lista editable y alta de notas.
-/// Recibe el libro por `@Binding` (el mismo que el detalle), así que cada cambio
-/// pasa por el ViewModel y se guarda.
+/// Recibe las notas por `@Binding`: cada cambio pasa por el plugin y se guarda.
 struct NotesSection: View {
-    @Binding var book: Book
+    @Binding var notes: [Note]
     @Binding var draft: NotesDraft
 
     var body: some View {
         Section(header: Text("Notas y citas")) {
-            if book.notes.isEmpty {
+            if notes.isEmpty {
                 Text("Aún no hay notas para este libro.")
                     .inkdCaption()
             }
-            ForEach(book.notes) { note in
+            ForEach(notes) { note in
                 noteRow(note)
             }
             TextField("Nueva nota o cita", text: $draft.newText)
@@ -54,7 +63,7 @@ struct NotesSection: View {
                     .inkdCaption(color: note.kind.color)
                 Button("Eliminar nota") {
                     draft.editing[note.id] = nil
-                    book.removeNote(id: note.id)
+                    notes.removeNote(id: note.id)
                 }
             }
             TextField("Texto de la nota", text: textBinding(for: note))
@@ -74,7 +83,7 @@ struct NotesSection: View {
     }
 
     /// Igual que el título del libro: el campo muestra lo escrito, pero a la nota solo pasa
-    /// un texto no vacío (`Book.updateNote` lo vuelve a comprobar).
+    /// un texto no vacío (`updateNote` lo vuelve a comprobar).
     private func textBinding(for note: Note) -> Binding<String> {
         Binding(
             get: { draft.editing[note.id] ?? note.text },
@@ -82,14 +91,14 @@ struct NotesSection: View {
                 draft.editing[note.id] = newValue
                 var edited = note
                 edited.text = newValue
-                book.updateNote(edited)
+                notes.updateNote(edited)
             }
         )
     }
 
-    /// Añade la nota del formulario y lo vacía. `Book.addNote` vuelve a comprobar el texto.
+    /// Añade la nota del formulario y lo vacía. `addNote` vuelve a comprobar el texto.
     private func addNote() {
-        if book.addNote(text: draft.newText, kind: draft.newKind, page: Note.parsePage(draft.newPage)) {
+        if notes.addNote(text: draft.newText, kind: draft.newKind, page: Note.parsePage(draft.newPage)) {
             draft.newText = ""
             draft.newPage = ""
         }

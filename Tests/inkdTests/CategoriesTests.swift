@@ -6,85 +6,66 @@ import Testing
 /// F3 Categorías: clasificación de los libros y filtrado de la biblioteca.
 /// Solo se compilan con el trait `Categorias` (swift test --traits Categorias).
 struct CategoriesTests {
-    /// Una biblioteca de ejemplo: dos de «Novela» (una escrita distinto), una de «Ensayo» y una sin categoría.
-    private func biblioteca() -> [Book] {
-        var a = Book(title: "A"); a.category = "Novela"
-        var b = Book(title: "B"); b.category = "ensayo"
-        var c = Book(title: "C"); c.category = "  novela "
-        let d = Book(title: "D")
-        return [a, b, c, d]
+    private let libros = ["A", "B", "C", "D"].map { Book(title: $0) }
+
+    /// Un plugin con dos libros de «Novela» (uno escrito distinto), uno de «ensayo» y uno sin categoría.
+    private func makePlugin() async -> CategoriesPlugin {
+        let plugin = CategoriesPlugin(config: AppConfig(), storage: MockPluginStorage())
+        await plugin.load()
+        plugin.setCategory("Novela", for: libros[0].id)
+        plugin.setCategory("ensayo", for: libros[1].id)
+        plugin.setCategory("  novela ", for: libros[2].id)
+        return plugin
     }
 
-    // MARK: - Categoría de un libro
+    // MARK: - Nombres
 
-    @Test func unLibroNuevoNoTieneCategoria() {
-        let libro = Book(title: "Dune")
-        #expect(libro.category == nil)
-        #expect(libro.categoryName == nil)
-    }
-
-    @Test func categoryNameQuitaEspaciosSobrantes() {
-        var libro = Book(title: "Dune")
-        libro.category = "  Ciencia ficción  "
-        #expect(libro.categoryName == "Ciencia ficción")
+    @Test func elNombreQuitaEspaciosSobrantes() {
+        #expect(CategoryName.clean("  Ciencia ficción  ") == "Ciencia ficción")
     }
 
     @Test func unaCategoriaVaciaOSoloEspaciosEsSinCategoria() {
-        var libro = Book(title: "Dune")
-        libro.category = ""
-        #expect(libro.categoryName == nil)
-        libro.category = "   "
-        #expect(libro.categoryName == nil)
-    }
-
-    // MARK: - Lista de categorías
-
-    @Test func lasCategoriasSeListanSinRepetirYOrdenadas() {
-        #expect(Book.categories(in: biblioteca()) == ["ensayo", "Novela"])
-    }
-
-    @Test func sinLibrosNiCategoriasLaListaEstaVacia() {
-        #expect(Book.categories(in: []).isEmpty)
-        #expect(Book.categories(in: [Book(title: "Sin")]).isEmpty)
+        #expect(CategoryName.clean(nil) == nil)
+        #expect(CategoryName.clean("") == nil)
+        #expect(CategoryName.clean("   ") == nil)
     }
 
     @Test func seConservaLaPrimeraEscrituraDeUnaCategoriaRepetida() {
-        var a = Book(title: "A"); a.category = "Novela"
-        var b = Book(title: "B"); b.category = "NOVELA"
-        #expect(Book.categories(in: [a, b]) == ["Novela"])
+        #expect(CategoryName.unique(["Novela", "NOVELA"]) == ["Novela"])
     }
 
-    @Test func cuentaLosLibrosDeCadaCategoria() {
-        let cuentas = Book.categoryCounts(in: biblioteca())
-        #expect(cuentas["novela"] == 2)
-        #expect(cuentas["ensayo"] == 1)
-        #expect(cuentas.count == 2)
+    @Test func lasCategoriasSeListanSinRepetirYOrdenadas() async {
+        let plugin = await makePlugin()
+        #expect(plugin.categories(in: libros) == ["ensayo", "Novela"])
+        #expect(plugin.categories(in: []).isEmpty)
     }
 
     // MARK: - Filtro
 
-    @Test func todasNoFiltraNada() {
-        let libros = biblioteca()
-        #expect(Book.filter(libros, by: .all).map(\.title) == ["A", "B", "C", "D"])
+    private func titulos(_ plugin: CategoriesPlugin, _ filtro: CategoryFilter) -> [String] {
+        plugin.selectedFilter = filtro
+        return plugin.filter(libros).map(\.title)
     }
 
-    @Test func filtrarPorCategoriaNoDistingueMayusculasNiEspacios() {
-        let libros = biblioteca()
-        #expect(Book.filter(libros, by: .category("Novela")).map(\.title) == ["A", "C"])
-        #expect(Book.filter(libros, by: .category("ENSAYO")).map(\.title) == ["B"])
+    @Test func todasNoFiltraNada() async {
+        let plugin = await makePlugin()
+        #expect(titulos(plugin, .all) == ["A", "B", "C", "D"])
     }
 
-    @Test func filtrarSinCategoriaDejaSoloLosQueNoTienen() {
-        #expect(Book.filter(biblioteca(), by: .uncategorized).map(\.title) == ["D"])
+    @Test func filtrarPorCategoriaNoDistingueMayusculasNiEspacios() async {
+        let plugin = await makePlugin()
+        #expect(titulos(plugin, .category("Novela")) == ["A", "C"])
+        #expect(titulos(plugin, .category("ensayo")) == ["B"])
     }
 
-    @Test func filtrarPorUnaCategoriaQueNoExisteDejaLaListaVacia() {
-        #expect(Book.filter(biblioteca(), by: .category("Poesía")).isEmpty)
+    @Test func filtrarSinCategoriaDejaSoloLosQueNoTienen() async {
+        let plugin = await makePlugin()
+        #expect(titulos(plugin, .uncategorized) == ["D"])
     }
 
-    @Test func filtrarConservaElOrdenOriginal() {
-        let libros = biblioteca()
-        #expect(Book.filter(libros, by: .category("novela")).map(\.title) == ["A", "C"])
+    @Test func siLaCategoriaElegidaYaNoExisteSeVenTodos() async {
+        let plugin = await makePlugin()
+        #expect(titulos(plugin, .category("Poesía")) == ["A", "B", "C", "D"])
     }
 
     @Test func losTitulosDelSelectorSonLegibles() {
@@ -93,29 +74,30 @@ struct CategoriesTests {
         #expect(CategoryFilter.category("Novela").title == "Novela")
     }
 
-    // MARK: - Persistencia
+    // MARK: - Datos
 
-    @Test func laCategoriaSobreviveAGuardarYLeer() throws {
-        var libro = Book(title: "Dune")
-        libro.category = "Ciencia ficción"
-        let data = try JSONEncoder().encode(libro)
-        let leido = try JSONDecoder().decode(Book.self, from: data)
-        #expect(leido.category == "Ciencia ficción")
+    @Test func vaciarElCampoQuitaLaCategoria() async {
+        let plugin = await makePlugin()
+        plugin.setCategory("", for: libros[0].id)
+        #expect(plugin.categoryName(for: libros[0].id) == nil)
     }
 
-    @Test func unJsonSinCategoriaSeLeeSinCategoria() throws {
-        let json = Data(#"{"title": "Antiguo"}"#.utf8)
-        #expect(try JSONDecoder().decode(Book.self, from: json).category == nil)
+    @Test func alBorrarElLibroSeBorraSuCategoria() async {
+        let plugin = await makePlugin()
+        plugin.willDeleteBook(libros[1])
+        #expect(plugin.categoryName(for: libros[1].id) == nil)
+        #expect(plugin.categories(in: libros) == ["Novela"])
     }
 
-    @Test func clasificarUnLibroDesdeElViewModelSeConserva() async {
-        let viewModel = LibraryViewModel(storageProvider: MockStorageProvider())
-        await viewModel.loadBooks()
-        var libro = viewModel.books[0]
-        libro.category = "Novela"
-        viewModel.updateBook(libro)
-        #expect(viewModel.books[0].categoryName == "Novela")
-        #expect(Book.filter(viewModel.books, by: .category("novela")).count == 1)
+    @Test func laCategoriaSeGuardaYSeVuelveALeer() async throws {
+        let storage = MockPluginStorage<String>()
+        let plugin = CategoriesPlugin(config: AppConfig(), storage: storage)
+        await plugin.load()
+        plugin.setCategory("Ciencia ficción", for: libros[0].id)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        let otro = CategoriesPlugin(config: AppConfig(), storage: storage)
+        await otro.load()
+        #expect(otro.categoryName(for: libros[0].id) == "Ciencia ficción")
     }
 }
 #endif

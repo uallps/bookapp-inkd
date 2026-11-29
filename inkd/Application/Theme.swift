@@ -47,21 +47,15 @@ extension ReadingStatus {
     }
 }
 
-#if Notas
-extension NoteKind {
-    /// Color del tipo de anotación. Solo existe en los productos con notas.
-    var color: Color {
-        switch self {
-        case .note: return .secondary
-        case .quote: return .inkdAccent
+/// El texto que un plugin añade a la fila (nada, si no tiene qué mostrar).
+struct OptionalCaption: View {
+    let text: String?
+    var color: Color = .secondary
+
+    var body: some View {
+        if let text {
+            Text(text)
+                .inkdCaption(color: color)
         }
     }
 }
-#endif
-
-#if Prestamos
-extension Color {
-    /// Color del aviso «Prestado a…». Solo existe en los productos con préstamos.
-    static let inkdLoan = Color.purple
-}
-#endif
