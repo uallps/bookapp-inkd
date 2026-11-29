@@ -24,12 +24,15 @@ let package = Package(
     name: "inkd",
     // Productos de la línea: cada trait activo es una variable de compilación (#if Notas).
     // En Xcode, el mismo papel lo cumple un target por producto («inkd Notas»…).
-    // Se combinan con comas: swift run --traits Notas,Categorias,Prestamos,FechasLectura inkd
+    // El producto completo: swift run --traits Completo inkd
     traits: [
         .trait(name: "Notas", description: "F2: notas y citas personales de cada libro"),
         .trait(name: "Categorias", description: "F3: categoría de cada libro y filtro de la biblioteca"),
         .trait(name: "Prestamos", description: "Original: a quién se ha prestado un libro y desde cuándo"),
         .trait(name: "FechasLectura", description: "Original: fechas de inicio y fin de lectura, automáticas"),
+        // Un producto es una selección de características.
+        .trait(name: "Completo", description: "Producto completo (Premium): todas las características",
+               enabledTraits: ["Notas", "Categorias", "Prestamos", "FechasLectura"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
