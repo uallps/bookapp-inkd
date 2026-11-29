@@ -5,7 +5,7 @@ swift build --product inkd --traits Categorias | Out-Null
 $bin = swift build --product inkd --traits Categorias --show-bin-path
 
 # Empezar sin datos ni ajustes guardados (¡en local borra tu biblioteca de Documentos!).
-foreach ($f in "books", "notes", "categories", "loans", "reading-dates") {
+foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned") {
     Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
 }
 Remove-Item (Join-Path $env:LOCALAPPDATA "inkd.exe.plist") -ErrorAction SilentlyContinue

@@ -36,6 +36,10 @@ struct LibraryView: View {
                             .inkdCaption()
                     }
                 }
+                // Las acciones de los plugins sobre la biblioteca entera.
+                ForEach(PluginRegistry.shared.libraryActionViews(for: viewModel.books)) { pluginView in
+                    pluginView.view
+                }
             }
             .navigationTitle("Biblioteca")
         }

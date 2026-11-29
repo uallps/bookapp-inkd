@@ -30,9 +30,11 @@ let package = Package(
         .trait(name: "Categorias", description: "F3: categoría de cada libro y filtro de la biblioteca"),
         .trait(name: "Prestamos", description: "Original: a quién se ha prestado un libro y desde cuándo"),
         .trait(name: "FechasLectura", description: "Original: fechas de inicio y fin de lectura, automáticas"),
+        .trait(name: "Abandonados", description: "Original: libros dejados a medias, con página y motivo"),
+        .trait(name: "Exportar", description: "Original: exportar la biblioteca a CSV o Markdown"),
         // Un producto es una selección de características.
         .trait(name: "Completo", description: "Producto completo (Premium): todas las características",
-               enabledTraits: ["Notas", "Categorias", "Prestamos", "FechasLectura"]),
+               enabledTraits: ["Notas", "Categorias", "Prestamos", "FechasLectura", "Abandonados", "Exportar"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
