@@ -9,7 +9,7 @@ swift build --product inkd | Out-Null
 $bin = swift build --product inkd --show-bin-path
 
 # Empezar sin libros guardados (¡en local borra tu biblioteca y los datos de las características de Documentos!).
-foreach ($f in "books", "notes", "categories", "loans", "reading-dates") {
+foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned") {
     Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
 }
 

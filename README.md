@@ -18,14 +18,15 @@ que reexporta SwiftOpenUI, así que `import SwiftUI` funciona sin cambiar el có
 
 Un producto es una selección de características, y cada característica es un plugin:
 
-| Producto | Categorías (F3) | Notas (F2) | Préstamos | Fechas de lectura | Xcode (Mac) | Linux y Windows |
-|---|---|---|---|---|---|---|
-| Base | | | | | scheme `inkd` | `swift run inkd` |
-| Notas | | ✓ | | | scheme `inkd Notas` | `swift run --traits Notas inkd` |
-| Categorias | ✓ | | | | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
-| Prestamos | | | ✓ | | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
-| FechasLectura | | | | ✓ | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
-| Completo (el «Premium») | ✓ | ✓ | ✓ | ✓ | scheme `inkd Completo` | `swift run --traits Completo inkd` |
+| Producto | Características | Xcode (Mac) | Linux y Windows |
+|---|---|---|---|
+| Base | Solo el núcleo | scheme `inkd` | `swift run inkd` |
+| Notas | Notas y citas (F2) | scheme `inkd Notas` | `swift run --traits Notas inkd` |
+| Categorias | Categorías (F3) | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
+| Prestamos | Préstamos | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
+| FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
+| Abandonados | Libros abandonados, con página y motivo | scheme `inkd Abandonados` | `swift run --traits Abandonados inkd` |
+| Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
 Pendientes de implementar: F1, F4, F5 y el resto de características originales.
 
@@ -76,7 +77,7 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 | SwiftData | `inkd.store` en Application Support | Ajustes → Almacenamiento (solo macOS e iOS) |
 
 Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `categories.json`,
-`notes.json`, `loans.json` y `reading-dates.json`. Los datos de características que hubiera
+`notes.json`, `loans.json`, `reading-dates.json` y `abandoned.json`. Los datos de características que hubiera
 dentro de un `books.json` anterior a los plugins ya no se leen.
 
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,

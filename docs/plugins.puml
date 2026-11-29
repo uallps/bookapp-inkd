@@ -50,6 +50,7 @@ class CategoriesPlugin
 class NotesPlugin
 class LoansPlugin
 class ReadingDatesPlugin
+class AbandonedPlugin
 
 LibraryViewModel ..> PluginRegistry : avisa
 LibraryView ..> PluginRegistry
@@ -71,6 +72,10 @@ DataPlugin <|.. LoansPlugin
 ViewPlugin <|.. LoansPlugin
 DataPlugin <|.. ReadingDatesPlugin
 ViewPlugin <|.. ReadingDatesPlugin
+
+DataPlugin <|.. AbandonedPlugin
+ViewPlugin <|.. AbandonedPlugin
+AbandonedPlugin *-- PluginData
 
 CategoriesPlugin *-- PluginData
 NotesPlugin *-- PluginData

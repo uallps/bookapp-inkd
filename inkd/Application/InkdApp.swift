@@ -23,6 +23,9 @@ struct InkdApp: App {
 #if Notas
         PluginRegistry.shared.register(NotesPlugin(config: config))
 #endif
+#if Abandonados
+        PluginRegistry.shared.register(AbandonedPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 
