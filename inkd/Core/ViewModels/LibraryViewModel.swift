@@ -27,11 +27,11 @@ final class LibraryViewModel {
         didSet { save() }
     }
 
-    @ObservationIgnored private let storageProvider: StorageProvider
+    @ObservationIgnored private let storageProvider: BookStorageProvider
     @ObservationIgnored private var loaded = false
 
     /// Por defecto guarda en JSON; en pruebas se le pasa un MockStorageProvider.
-    init(storageProvider: StorageProvider = JSONStorageProvider()) {
+    init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
         self.storageProvider = storageProvider
         _Concurrency.Task { await loadBooks() }
     }

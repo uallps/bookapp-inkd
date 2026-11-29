@@ -30,7 +30,7 @@ trait en *Active Compilation Conditions*.
 
 ## Almacenamiento (desde la sesión 7)
 
-Los libros se guardan detrás del protocolo `StorageProvider`, con dos alternativas (solo una activa):
+Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alternativas (solo una activa):
 
 | Alternativa | Dónde | Cómo se elige |
 |---|---|---|

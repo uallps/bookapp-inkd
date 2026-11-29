@@ -141,7 +141,7 @@ struct LibraryViewModelTests {
 }
 
 /// Un almacenamiento que siempre falla, para probar que la app no se rompe.
-private struct FailingStorageProvider: StorageProvider {
+private struct FailingStorageProvider: BookStorageProvider {
     struct Failure: Error {}
     func loadBooks() async throws -> [Book] { throw Failure() }
     func saveBooks(books: [Book]) async throws { throw Failure() }

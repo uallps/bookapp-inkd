@@ -16,7 +16,7 @@ struct LibraryView: View {
 #endif
 
     /// Quien crea la biblioteca decide dónde se guardan los libros.
-    init(storageProvider: StorageProvider = JSONStorageProvider()) {
+    init(storageProvider: BookStorageProvider = JSONStorageProvider()) {
         _viewModel = State(wrappedValue: LibraryViewModel(storageProvider: storageProvider))
     }
 

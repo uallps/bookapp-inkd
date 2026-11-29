@@ -61,7 +61,7 @@ final class BookEntity {
 }
 
 /// Guarda los libros en una base de datos de SwiftData (un fichero inkd.store).
-final class SwiftDataStorageProvider: StorageProvider {
+final class SwiftDataStorageProvider: BookStorageProvider {
     /// Un solo almacén para toda la app, aunque la biblioteca se cree varias veces.
     static let shared = SwiftDataStorageProvider()
 

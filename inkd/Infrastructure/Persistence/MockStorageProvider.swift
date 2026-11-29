@@ -1,5 +1,5 @@
 /// Almacenamiento en memoria, para pruebas y vistas previas: no escribe nada en disco.
-final class MockStorageProvider: StorageProvider {
+final class MockStorageProvider: BookStorageProvider {
     private var storedBooks: [Book] = [
         Book(title: "Libro de prueba 1"),
         Book(title: "Libro de prueba 2", author: "Autora de prueba", status: .read)
