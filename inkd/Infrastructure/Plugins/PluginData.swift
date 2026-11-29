@@ -24,6 +24,11 @@ final class JSONPluginStorage<Value: Codable>: PluginStorageProvider {
         fileURL = documents.appendingPathComponent(filename)
     }
 
+    // El compilador de Swift 6.3 para Windows se cierra al generar el destructor aislado
+    // en el hilo principal de una clase genérica. Estas tres no necesitan nada al
+    // destruirse, así que lo declaran no aislado.
+    nonisolated deinit {}
+
     func load() async throws -> [BookEntry<Value>] {
         let data = try Data(contentsOf: fileURL)
         return try JSONDecoder().decode([BookEntry<Value>].self, from: data)
@@ -46,6 +51,8 @@ final class MockPluginStorage<Value: Codable>: PluginStorageProvider {
         self.entries = entries
     }
 
+    nonisolated deinit {}  // ver `JSONPluginStorage`
+
     func load() async throws -> [BookEntry<Value>] { entries }
     func save(_ entries: [BookEntry<Value>]) async throws { self.entries = entries }
 }
@@ -67,6 +74,8 @@ final class PluginData<Value: Codable> {
         entries = sample
         _Concurrency.Task { await load() }
     }
+
+    nonisolated deinit {}  // ver `JSONPluginStorage`
 
     /// Carga lo guardado, solo la primera vez que se llama.
     func load() async {
