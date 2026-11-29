@@ -30,6 +30,10 @@ final class AppConfig {
     var showAbandoned: Bool {
         didSet { store(showAbandoned, forKey: "showAbandoned") }
     }
+    /// O4: mostrar la exportación debajo de la lista.
+    var showExport: Bool {
+        didSet { store(showExport, forKey: "showExport") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -45,6 +49,7 @@ final class AppConfig {
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
         showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
+        showExport = defaults.object(forKey: "showExport") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

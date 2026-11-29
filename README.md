@@ -26,6 +26,7 @@ Un producto es una selección de características, y cada característica es un 
 | Prestamos | Préstamos | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
 | FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
 | Abandonados | Libros abandonados, con página y motivo | scheme `inkd Abandonados` | `swift run --traits Abandonados inkd` |
+| Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
 Pendientes de implementar: F1, F4, F5 y el resto de características originales.
@@ -47,6 +48,7 @@ inkd/
 | `DataPlugin` | Datos propios; el registro avisa al borrar un libro o cambiar su estado |
 | `ViewPlugin` | Vistas en la fila, el detalle y Ajustes |
 | `LibraryFilterPlugin` | Controles encima de la lista y filtrado de la biblioteca |
+| `LibraryActionPlugin` | Acciones sobre la biblioteca entera, debajo de la lista |
 
 El diagrama de clases está en [docs/plugins.puml](docs/plugins.puml).
 

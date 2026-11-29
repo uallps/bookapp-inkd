@@ -68,6 +68,21 @@ final class PluginRegistry {
     func settingsViews() -> [PluginView] {
         viewPlugins.map { plugin in
             PluginView(id: plugin.name, view: AnyView(plugin.settingsView()))
+        } + actionPlugins.map { plugin in
+            PluginView(id: plugin.name, view: AnyView(plugin.actionSettingsView()))
+        }
+    }
+
+    // MARK: - Acciones sobre la biblioteca
+
+    private var actionPlugins: [any LibraryActionPlugin] {
+        plugins.compactMap { $0 as? any LibraryActionPlugin }
+    }
+
+    /// Los controles de las acciones activas.
+    func libraryActionViews(for books: [Book]) -> [PluginView] {
+        actionPlugins.filter(\.isEnabled).map { plugin in
+            PluginView(id: plugin.name, view: AnyView(plugin.libraryActionView(for: books)))
         }
     }
 

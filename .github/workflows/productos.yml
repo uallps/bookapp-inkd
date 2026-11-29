@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false            # si falla un producto, los demás siguen
       matrix:
-        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Completo]
+        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
     steps:
       - uses: actions/checkout@v4
       - name: Compilar
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Completo]
+        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar GTK 4
@@ -112,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Completo]
+        producto: [Base, Notas, Categorias, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
     defaults:
       run:
         shell: pwsh

@@ -26,6 +26,9 @@ struct InkdApp: App {
 #if Abandonados
         PluginRegistry.shared.register(AbandonedPlugin(config: config))
 #endif
+#if Exportar
+        PluginRegistry.shared.register(ExportPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 
