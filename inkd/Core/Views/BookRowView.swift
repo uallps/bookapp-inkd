@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// Fila de un libro. No conoce el ViewModel: recibe el libro, los flags y la acción.
+/// Fila de un libro. No conoce el ViewModel ni los plugins: recibe el libro y la acción,
+/// y muestra debajo lo que le dé el registro para ese libro.
 struct BookRowView: View {
     let book: Book
     /// Pasa al estado siguiente (Por leer → Leyendo → Leído).
     let advanceStatus: () -> Void
-
-    // Flags de las características (vienen de AppConfig). Cada uno solo existe en su producto.
-#if Notas
-    var showNotes = true
-#endif
-#if Prestamos
-    var showLoans = true
-#endif
-#if FechasLectura
-    var showReadingDates = true
-#endif
 
     var body: some View {
         HStack {
@@ -32,24 +22,9 @@ struct BookRowView: View {
                 }
                 Text(book.status.rawValue)
                     .inkdCaption(color: book.status.color)
-#if FechasLectura
-                if showReadingDates, let summary = book.readingDatesSummary {
-                    Text(summary)
-                        .inkdCaption()
+                ForEach(PluginRegistry.shared.bookRowViews(for: book)) { pluginView in
+                    pluginView.view
                 }
-#endif
-#if Prestamos
-                if showLoans, let summary = book.loanSummary {
-                    Text(summary)
-                        .inkdCaption(color: .inkdLoan)
-                }
-#endif
-#if Notas
-                if showNotes, let summary = book.notesSummary {
-                    Text(summary)
-                        .inkdCaption()
-                }
-#endif
             }
         }
     }

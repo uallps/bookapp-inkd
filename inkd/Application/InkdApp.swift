@@ -3,14 +3,42 @@ import SwiftUI
 @main
 struct InkdApp: App {
     /// Una sola configuración para toda la app: la comparten Biblioteca y Ajustes.
-    @State private var config = AppConfig()
+    @State private var config: AppConfig
     @State private var selection: String? = "biblioteca"
+
+    /// Los plugins se crean y se registran una sola vez, al arrancar la app. Es el único
+    /// sitio fuera de `Features/` que los nombra. Cada producto registra los de sus
+    /// características (el base, ninguno); el orden es el de sus vistas en pantalla.
+    init() {
+        let config = AppConfig()
+#if Categorias
+        PluginRegistry.shared.register(CategoriesPlugin(config: config))
+#endif
+#if FechasLectura
+        PluginRegistry.shared.register(ReadingDatesPlugin(config: config))
+#endif
+#if Prestamos
+        PluginRegistry.shared.register(LoansPlugin(config: config))
+#endif
+#if Notas
+        PluginRegistry.shared.register(NotesPlugin(config: config))
+#endif
+#if Abandonados
+        PluginRegistry.shared.register(AbandonedPlugin(config: config))
+#endif
+#if Exportar
+        PluginRegistry.shared.register(ExportPlugin(config: config))
+#endif
+        _config = State(wrappedValue: config)
+    }
 
     var body: some Scene {
         WindowGroup {
 #if os(iOS)
             TabView {
-                LibraryView()
+                LibraryView(storageProvider: config.storageType.makeProvider())
+                    // Las pestañas conservan su estado: al cambiar de almacenamiento se rehace la lista.
+                    .id(config.storageType)
                     .tabItem { Label("Biblioteca", systemImage: "books.vertical") }
                 SettingsView()
                     .tabItem { Label("Ajustes", systemImage: "gearshape") }
@@ -29,7 +57,8 @@ struct InkdApp: App {
             } detail: {
                 switch selection {
                 case "biblioteca":
-                    LibraryView()
+                    // La biblioteca se crea al elegirla, con el almacenamiento elegido en Ajustes.
+                    LibraryView(storageProvider: config.storageType.makeProvider())
                 case "ajustes":
                     SettingsView()
                 default:

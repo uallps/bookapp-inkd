@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Detalle de un libro. Recibe un enlace (@Binding) al libro de la biblioteca:
 /// lo que se edita aquí cambia el libro del ViewModel, sin copias.
+/// Debajo, las secciones que aporten los plugins.
 struct BookDetailView: View {
     @Binding var book: Book
 
@@ -9,19 +10,6 @@ struct BookDetailView: View {
     /// si se deja vacío, el libro conserva su título y se muestra un aviso.
     /// `nil` = aún no se ha tocado, el campo muestra el título del libro.
     @State private var titleDraft: String?
-
-    // Lo que se está escribiendo en las secciones de las características. Vive aquí y no en
-    // cada sección porque, en Windows, una vista con @State dentro de otra con @State se
-    // queda con 0 de alto (ver `NotesDraft`).
-#if FechasLectura
-    @State private var readingDatesDraft = ReadingDatesDraft()
-#endif
-#if Prestamos
-    @State private var loanDraft = LoanDraft()
-#endif
-#if Notas
-    @State private var notesDraft = NotesDraft()
-#endif
 
     var body: some View {
         Form {
@@ -38,16 +26,10 @@ struct BookDetailView: View {
                     }
                 }
             }
-            // Secciones de las características: reciben el mismo enlace al libro.
-#if FechasLectura
-            ReadingDatesSection(book: $book, draft: $readingDatesDraft)
-#endif
-#if Prestamos
-            LoanSection(book: $book, draft: $loanDraft)
-#endif
-#if Notas
-            NotesSection(book: $book, draft: $notesDraft)
-#endif
+            // Lo que añadan los plugins activos para este libro.
+            ForEach(PluginRegistry.shared.bookDetailViews(for: book)) { pluginView in
+                pluginView.view
+            }
         }
         .navigationTitle(book.title)
     }

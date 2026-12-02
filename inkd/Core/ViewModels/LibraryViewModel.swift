@@ -4,35 +4,20 @@ import Observation
 @Observable
 final class LibraryViewModel {
     /// Cada cambio en la biblioteca (añadir, borrar, cambiar estado o editar en el detalle) se guarda.
-    /// Los libros de ejemplo traen también datos de las características (notas, préstamo,
-    /// fechas); cada producto muestra solo los suyos.
-    var books: [Book] = [
-        Book(
-            title: "Cien años de soledad", author: "Gabriel García Márquez", status: .read,
-            notes: [Note(
-                text: "Muchos años después, frente al pelotón de fusilamiento…",
-                kind: .quote, page: 1, createdAt: Date(timeIntervalSince1970: 1_760_000_000))],
-            startedAt: Date(timeIntervalSince1970: 1_756_684_800),   // 1 sep 2025
-            finishedAt: Date(timeIntervalSince1970: 1_760_486_400)   // 15 oct 2025
-        ),
-        Book(
-            title: "El nombre del viento", author: "Patrick Rothfuss", status: .reading,
-            startedAt: Date(timeIntervalSince1970: 1_761_955_200)    // 1 nov 2025
-        ),
-        Book(
-            title: "El principito", author: "Antoine de Saint-Exupéry",
-            loanedTo: "Lucía", loanDate: Date(timeIntervalSince1970: 1_762_732_800)  // 10 nov 2025
-        )
-    ] {
+    var books: [Book] = Book.samples {
         didSet { save() }
     }
 
-    @ObservationIgnored private let storageProvider: StorageProvider
+    @ObservationIgnored private let storageProvider: BookStorageProvider
+    @ObservationIgnored private let registry: PluginRegistry
     @ObservationIgnored private var loaded = false
 
-    /// Por defecto guarda en JSON; en pruebas se le pasa un MockStorageProvider.
-    init(storageProvider: StorageProvider = JSONStorageProvider()) {
+    /// Por defecto guarda en JSON y avisa al registro de la app; las pruebas le pasan
+    /// un MockStorageProvider y su propio registro.
+    init(storageProvider: BookStorageProvider = JSONStorageProvider(),
+         registry: PluginRegistry = .shared) {
         self.storageProvider = storageProvider
+        self.registry = registry
         _Concurrency.Task { await loadBooks() }
     }
 
@@ -56,8 +41,13 @@ final class LibraryViewModel {
         return true
     }
 
+    /// Borra un libro. El ViewModel no sabe qué plugins hay: avisa al registro antes y
+    /// después, y el registro avisa a cada plugin de datos (observador).
     func removeBook(id: UUID) {
+        guard let book = book(id: id) else { return }
+        registry.notifyBookWillBeDeleted(book)
         books.removeAll { $0.id == id }
+        registry.notifyBookDidDelete(id: id)
     }
 
     /// El libro con ese id, si sigue en la biblioteca.
@@ -75,11 +65,11 @@ final class LibraryViewModel {
             book.title = books[index].title
         }
         book.author = Book.cleanAuthor(book.author)
-#if FechasLectura
-        // O2: al cambiar de estado se apuntan (o se borran) las fechas de lectura.
-        book.updateReadingDates(from: books[index].status)
-#endif
+        let oldStatus = books[index].status
         books[index] = book
+        if book.status != oldStatus {
+            registry.notifyBookDidChangeStatus(book, from: oldStatus)
+        }
     }
 
     func setStatus(id: UUID, _ status: ReadingStatus) {

@@ -5,13 +5,17 @@ import Observation
 /// Es configuración de la aplicación, no datos de los libros. Cada flag se guarda en
 /// UserDefaults al cambiar, así que se conserva al cerrar y volver a abrir la app.
 ///
-/// Como en la plantilla, los flags existen en todos los productos; solo el producto
-/// que tiene la característica los usa y muestra su interruptor en Ajustes.
+/// Como en la plantilla, los flags existen en todos los productos; solo los usa el
+/// plugin de cada característica, que además aporta su interruptor a Ajustes.
 @Observable
 final class AppConfig {
     /// F2: mostrar el resumen de notas y citas en la lista.
     var showNotes: Bool {
         didSet { store(showNotes, forKey: "showNotes") }
+    }
+    /// F3: mostrar la categoría en la lista.
+    var showCategories: Bool {
+        didSet { store(showCategories, forKey: "showCategories") }
     }
     /// O1: mostrar «Prestado a…» en la lista.
     var showLoans: Bool {
@@ -22,16 +26,34 @@ final class AppConfig {
         didSet { store(showReadingDates, forKey: "showReadingDates") }
     }
 
+    /// O3: mostrar «Abandonado» en la lista y en el detalle.
+    var showAbandoned: Bool {
+        didSet { store(showAbandoned, forKey: "showAbandoned") }
+    }
+    /// O4: mostrar la exportación debajo de la lista.
+    var showExport: Bool {
+        didSet { store(showExport, forKey: "showExport") }
+    }
+
+    /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
+    var storageType: StorageType {
+        didSet { store(storageType.rawValue, forKey: "storageType") }
+    }
+
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
+        showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
+        showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
+        showExport = defaults.object(forKey: "showExport") as? Bool ?? true
+        storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 
-    private func store(_ value: Bool, forKey key: String) {
+    private func store(_ value: Any, forKey key: String) {
         defaults.set(value, forKey: key)
         // En Linux y Windows, UserDefaults escribe en disco más tarde: lo forzamos ya.
         defaults.synchronize()
