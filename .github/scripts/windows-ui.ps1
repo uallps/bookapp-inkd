@@ -81,6 +81,9 @@ if (-not (Click-AddButton)) { throw "No está el botón Añadir libro" }
 Snap $w "7-libro-anadido"
 if ((Count-Text "Dune") -ne 1) { throw "No se ha añadido el libro" }
 
+# F5 es una característica opcional: el producto base no muestra estadísticas.
+if ((Count-Like "Total de libros: *") -ne 0) { throw "El producto base no debería mostrar estadísticas" }
+
 # Ajustes: el producto base no tiene ningún interruptor.
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
 Snap $w "8-ajustes"
