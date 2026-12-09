@@ -27,6 +27,9 @@ final class LoansPlugin: DataPlugin, ViewPlugin {
         await data.load()
     }
 
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    var lastSave: _Concurrency.Task<Void, Never>? { data.lastSave }
+
     /// El préstamo de un libro, si está prestado.
     func loan(for bookID: UUID) -> Loan? {
         data[bookID]

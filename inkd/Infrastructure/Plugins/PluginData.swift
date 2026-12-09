@@ -19,9 +19,11 @@ protocol PluginStorageProvider<Value> {
 final class JSONPluginStorage<Value: Codable>: PluginStorageProvider {
     private let fileURL: URL
 
-    init(filename: String) {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        fileURL = documents.appendingPathComponent(filename)
+    /// Sin carpeta, usa Documentos. Las pruebas le pasan una carpeta temporal.
+    init(filename: String, directory: URL? = nil) {
+        let folder = directory
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        fileURL = folder.appendingPathComponent(filename)
     }
 
     // El compilador de Swift 6.3 para Windows se cierra al generar el destructor aislado
@@ -68,6 +70,9 @@ final class PluginData<Value: Codable> {
     @ObservationIgnored private let storage: any PluginStorageProvider<Value>
     @ObservationIgnored private var loaded = false
 
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    @ObservationIgnored private(set) var lastSave: _Concurrency.Task<Void, Never>?
+
     /// `sample`: los datos de los libros de ejemplo, que se quedan si aún no hay fichero.
     init(storage: any PluginStorageProvider<Value>, sample: [BookEntry<Value>] = []) {
         self.storage = storage
@@ -110,7 +115,7 @@ final class PluginData<Value: Codable> {
 
     private func save() {
         let entries = entries
-        _Concurrency.Task {
+        lastSave = _Concurrency.Task {
             do {
                 try await storage.save(entries)
             } catch {

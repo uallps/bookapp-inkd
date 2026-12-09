@@ -12,6 +12,10 @@ final class LibraryViewModel {
     @ObservationIgnored private let registry: PluginRegistry
     @ObservationIgnored private var loaded = false
 
+    /// El último guardado lanzado. Las pruebas esperan a que termine con
+    /// `await viewModel.lastSave?.value` antes de comprobar qué se ha guardado.
+    @ObservationIgnored private(set) var lastSave: _Concurrency.Task<Void, Never>?
+
     /// Por defecto guarda en JSON y avisa al registro de la app; las pruebas le pasan
     /// un MockStorageProvider y su propio registro.
     init(storageProvider: BookStorageProvider = JSONStorageProvider(),
@@ -88,7 +92,7 @@ final class LibraryViewModel {
     /// (se escribe con el módulo delante por costumbre de la plantilla, donde había un modelo `Task`).
     private func save() {
         let books = books
-        _Concurrency.Task {
+        lastSave = _Concurrency.Task {
             do {
                 try await storageProvider.saveBooks(books: books)
             } catch {
