@@ -104,4 +104,19 @@ struct NotesSection: View {
         }
     }
 }
+
+#Preview("Sin notas") {
+    Form { NotesSection(notes: .constant([]), draft: .constant(NotesDraft())) }
+}
+
+#Preview("Con notas y citas") {
+    Form {
+        NotesSection(
+            notes: .constant([
+                Note(text: "Muy buen comienzo", kind: .note, page: 12),
+                Note(text: "Muchos años después, frente al pelotón de fusilamiento…", kind: .quote, page: 1),
+            ]),
+            draft: .constant(NotesDraft()))
+    }
+}
 #endif

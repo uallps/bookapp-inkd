@@ -36,4 +36,16 @@ struct AbandonmentSection: View {
         }
     }
 }
+
+#Preview("Sin abandonar") {
+    Form { AbandonmentSection(abandonment: .constant(nil), draft: .constant(AbandonmentDraft())) }
+}
+
+#Preview("Abandonado") {
+    Form {
+        AbandonmentSection(
+            abandonment: .constant(Abandonment.make(page: "120", reason: "no me enganchó")),
+            draft: .constant(AbandonmentDraft()))
+    }
+}
 #endif

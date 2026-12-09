@@ -50,4 +50,16 @@ struct LoanSection: View {
         )
     }
 }
+
+#Preview("En casa") {
+    Form { LoanSection(loan: .constant(nil), draft: .constant(LoanDraft())) }
+}
+
+#Preview("Prestado") {
+    Form {
+        LoanSection(
+            loan: .constant(Loan(person: "Lucía", date: Date(timeIntervalSince1970: 1_762_732_800))),
+            draft: .constant(LoanDraft()))
+    }
+}
 #endif

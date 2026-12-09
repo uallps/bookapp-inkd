@@ -53,6 +53,12 @@ final class AppConfig {
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 
+    /// Una configuración para las vistas previas, con unos ajustes propios: cambiar un
+    /// interruptor en el lienzo no toca los ajustes de la app de verdad.
+    static var preview: AppConfig {
+        AppConfig(defaults: UserDefaults(suiteName: "inkd.previews")!)
+    }
+
     private func store(_ value: Any, forKey key: String) {
         defaults.set(value, forKey: key)
         // En Linux y Windows, UserDefaults escribe en disco más tarde: lo forzamos ya.

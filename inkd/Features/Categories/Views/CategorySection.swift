@@ -15,4 +15,12 @@ struct CategorySection: View {
         }
     }
 }
+
+#Preview("Sin categoría") {
+    Form { CategorySection(category: .constant("")) }
+}
+
+#Preview("Con categoría") {
+    Form { CategorySection(category: .constant("Fantasía")) }
+}
 #endif
