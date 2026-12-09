@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Plugin que actúa sobre la biblioteca entera, no sobre un libro (por ejemplo,
-/// exportarla): aporta sus controles debajo de la lista y su ajuste.
+/// exportarla o resumirla): aporta sus controles debajo de la lista y su ajuste.
 protocol LibraryActionPlugin: FeaturePlugin {
     associatedtype ActionContent: View
     associatedtype ActionSettings: View

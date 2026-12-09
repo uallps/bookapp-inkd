@@ -23,6 +23,7 @@
 		AB0D0D2E2E9FF1BD0058A137 /* inkd Abandonados.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Abandonados.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4B07A2E2E9FF1BD0058A137 /* inkd Exportar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Exportar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA7E602E2E9FF1BD0058A137 /* inkd Categorias.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Categorias.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5A7A32E2E9FF1BD0058A137 /* inkd Estadisticas.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Estadisticas.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1B2C32E2E9FF1BD0058A137 /* inkd Prestamos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Prestamos.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1B2C32E2E9FF1BD0058A137 /* inkd FechasLectura.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd FechasLectura.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1B2C32E2E9FF1BD0058A137 /* inkd Completo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "inkd Completo.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,6 +72,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CA7E602B2E9FF1BD0058A137 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5A7A32B2E9FF1BD0058A137 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -129,6 +137,7 @@
 				AB0D0D2E2E9FF1BD0058A137 /* inkd Abandonados.app */,
 				E4B07A2E2E9FF1BD0058A137 /* inkd Exportar.app */,
 				CA7E602E2E9FF1BD0058A137 /* inkd Categorias.app */,
+				D5A7A32E2E9FF1BD0058A137 /* inkd Estadisticas.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -244,6 +253,28 @@
 			);
 			productName = inkd;
 			productReference = CA7E602E2E9FF1BD0058A137 /* inkd Categorias.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D5A7A32D2E9FF1BD0058A137 /* inkd Estadisticas */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D5A7A3392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "inkd Estadisticas" */;
+			buildPhases = (
+				D5A7A32A2E9FF1BD0058A137 /* Sources */,
+				D5A7A32B2E9FF1BD0058A137 /* Frameworks */,
+				D5A7A32C2E9FF1BD0058A137 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8589EB302E9FF1BD0058A137 /* inkd */,
+			);
+			name = "inkd Estadisticas";
+			packageProductDependencies = (
+			);
+			productName = inkd;
+			productReference = D5A7A32E2E9FF1BD0058A137 /* inkd Estadisticas.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C1B2C32D2E9FF1BD0058A137 /* inkd Prestamos */ = {
@@ -377,6 +408,7 @@
 				AB0D0D2D2E9FF1BD0058A137 /* inkd Abandonados */,
 				E4B07A2D2E9FF1BD0058A137 /* inkd Exportar */,
 				CA7E602D2E9FF1BD0058A137 /* inkd Categorias */,
+				D5A7A32D2E9FF1BD0058A137 /* inkd Estadisticas */,
 			);
 		};
 /* End PBXProject section */
@@ -411,6 +443,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CA7E602C2E9FF1BD0058A137 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5A7A32C2E9FF1BD0058A137 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -477,6 +516,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		CA7E602A2E9FF1BD0058A137 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5A7A32A2E9FF1BD0058A137 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1268,7 +1314,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Notas Categorias Prestamos FechasLectura Abandonados Exportar $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1278,6 +1324,92 @@
 				XROS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Debug;
+		};
+		D5A7A33A2E9FF1BF0058A137 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.inkd.Estadisticas;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Estadisticas $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		D5A7A33B2E9FF1BF0058A137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = es.ual.inkd.Estadisticas;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Estadisticas $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
 		};
 		E1B2C33B2E9FF1BF0058A137 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -1311,7 +1443,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Notas Categorias Prestamos FechasLectura Abandonados Exportar $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1445,6 +1577,15 @@
 			buildConfigurations = (
 				D1B2C33A2E9FF1BF0058A137 /* Debug */,
 				D1B2C33B2E9FF1BF0058A137 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D5A7A3392E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "inkd Estadisticas" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D5A7A33A2E9FF1BF0058A137 /* Debug */,
+				D5A7A33B2E9FF1BF0058A137 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
