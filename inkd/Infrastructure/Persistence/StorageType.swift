@@ -9,7 +9,7 @@ enum StorageType: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// El almacenamiento que corresponde a esta opción.
-    func makeProvider() -> StorageProvider {
+    func makeProvider() -> BookStorageProvider {
         switch self {
         case .json:
             return JSONStorageProvider()

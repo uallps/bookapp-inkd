@@ -3,14 +3,40 @@ import SwiftUI
 @main
 struct InkdApp: App {
     /// Una sola configuración para toda la app: la comparten Biblioteca y Ajustes.
-    @State private var config = AppConfig()
+    @State private var config: AppConfig
     @State private var selection: String? = "biblioteca"
+
+    /// Los plugins se crean y se registran una sola vez, al arrancar la app. Es el único
+    /// sitio fuera de `Features/` que los nombra. Cada producto registra los de sus
+    /// características (el base, ninguno); el orden es el de sus vistas en pantalla.
+    init() {
+        let config = AppConfig()
 #if Progreso
-    /// F1: el progreso de lectura vive fuera de la biblioteca, con su propio ViewModel y su
-    /// fichero. Se crea una vez aquí (no en `LibraryView`, que se rehace al cambiar de
-    /// almacenamiento) y llega a las vistas por el entorno.
-    @State private var progress = ProgressViewModel()
+        PluginRegistry.shared.register(ProgressPlugin(config: config))
 #endif
+#if Categorias
+        PluginRegistry.shared.register(CategoriesPlugin(config: config))
+#endif
+#if Estadisticas
+        PluginRegistry.shared.register(StatisticsPlugin(config: config))
+#endif
+#if FechasLectura
+        PluginRegistry.shared.register(ReadingDatesPlugin(config: config))
+#endif
+#if Prestamos
+        PluginRegistry.shared.register(LoansPlugin(config: config))
+#endif
+#if Notas
+        PluginRegistry.shared.register(NotesPlugin(config: config))
+#endif
+#if Abandonados
+        PluginRegistry.shared.register(AbandonedPlugin(config: config))
+#endif
+#if Exportar
+        PluginRegistry.shared.register(ExportPlugin(config: config))
+#endif
+        _config = State(wrappedValue: config)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -24,9 +50,6 @@ struct InkdApp: App {
                     .tabItem { Label("Ajustes", systemImage: "gearshape") }
             }
             .environment(config)
-#if Progreso
-            .environment(progress)
-#endif
 #else
             NavigationSplitView {
                 List(selection: $selection) {
@@ -49,9 +72,6 @@ struct InkdApp: App {
                 }
             }
             .environment(config)
-#if Progreso
-            .environment(progress)
-#endif
 #endif
         }
     }

@@ -2,11 +2,10 @@
 import Foundation
 
 /// F1: el progreso de lectura de un libro. Es un dato de la característica, no de `Book`:
-/// se une al libro por su id y se guarda en su propio fichero (`progress.json`), como la
-/// fecha de vencimiento de la plantilla. Así el núcleo no sabe nada del progreso y, sin el
-/// trait `Progreso`, este tipo ni siquiera existe.
+/// `ProgressPlugin` lo une al libro por su id (`BookEntry`) y lo guarda en su propio
+/// fichero, `progress.json`. Así el núcleo no sabe nada del progreso y, sin el trait
+/// `Progreso`, este tipo ni siquiera existe.
 struct BookProgress: Codable, Equatable {
-    let bookID: UUID
     /// Total de páginas del libro. `nil` = aún no se ha indicado (nunca 0 ni negativo).
     var totalPages: Int?
     /// Página por la que va la lectura. 0 = sin empezar.

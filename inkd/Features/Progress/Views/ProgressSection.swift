@@ -2,8 +2,8 @@
 import SwiftUI
 
 /// Lo que se está escribiendo en los campos de la sección de progreso. Lo guarda
-/// `BookDetailView` en un `@State` (ver `NotesDraft`: en Windows, una vista con `@State`
-/// dentro del detalle mide 0 de alto).
+/// `ProgressPlugin` y no un `@State`: en Windows, una vista con estado dentro del
+/// detalle mide 0 de alto.
 ///
 /// Mismo criterio que `titleDraft` en el detalle: `nil` = aún no se ha tocado y el campo
 /// muestra el valor guardado; si no, muestra lo escrito, aunque no sea válido.
@@ -14,7 +14,7 @@ struct ProgressDraft {
 
 /// F1: sección «Progreso» del detalle de un libro: total de páginas, página actual y
 /// porcentaje leído. Recibe el progreso por `@Binding`: cada cambio válido pasa por
-/// `ProgressViewModel.update`, que aplica las reglas y lo guarda.
+/// `ProgressPlugin.setProgress`, que aplica las reglas y lo guarda.
 struct ProgressSection: View {
     @Binding var progress: BookProgress
     @Binding var draft: ProgressDraft

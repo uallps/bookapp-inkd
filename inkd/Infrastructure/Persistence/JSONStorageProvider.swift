@@ -1,7 +1,7 @@
 import Foundation
 
 /// Guarda los libros en un fichero JSON en la carpeta Documentos del usuario.
-final class JSONStorageProvider: StorageProvider {
+final class JSONStorageProvider: BookStorageProvider {
     private let fileURL: URL
 
     init(filename: String = "books.json") {

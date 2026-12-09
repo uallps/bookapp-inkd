@@ -5,8 +5,8 @@ import Observation
 /// Es configuración de la aplicación, no datos de los libros. Cada flag se guarda en
 /// UserDefaults al cambiar, así que se conserva al cerrar y volver a abrir la app.
 ///
-/// Como en la plantilla, los flags existen en todos los productos; solo el producto
-/// que tiene la característica los usa y muestra su interruptor en Ajustes.
+/// Como en la plantilla, los flags existen en todos los productos; solo los usa el
+/// plugin de cada característica, que además aporta su interruptor a Ajustes.
 @Observable
 final class AppConfig {
     /// F1: mostrar el progreso de lectura en la lista y la sección «Progreso» en el detalle.
@@ -21,6 +21,10 @@ final class AppConfig {
     var showCategories: Bool {
         didSet { store(showCategories, forKey: "showCategories") }
     }
+    /// F5: mostrar el total de libros y su recuento por estado.
+    var showStatistics: Bool {
+        didSet { store(showStatistics, forKey: "showStatistics") }
+    }
     /// O1: mostrar «Prestado a…» en la lista.
     var showLoans: Bool {
         didSet { store(showLoans, forKey: "showLoans") }
@@ -28,6 +32,15 @@ final class AppConfig {
     /// O2: mostrar las fechas de lectura en la lista.
     var showReadingDates: Bool {
         didSet { store(showReadingDates, forKey: "showReadingDates") }
+    }
+
+    /// O3: mostrar «Abandonado» en la lista y en el detalle.
+    var showAbandoned: Bool {
+        didSet { store(showAbandoned, forKey: "showAbandoned") }
+    }
+    /// O4: mostrar la exportación debajo de la lista.
+    var showExport: Bool {
+        didSet { store(showExport, forKey: "showExport") }
     }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
@@ -44,8 +57,11 @@ final class AppConfig {
         showProgress = defaults.object(forKey: "showProgress") as? Bool ?? false
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
         showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
+        showStatistics = defaults.object(forKey: "showStatistics") as? Bool ?? true
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
+        showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
+        showExport = defaults.object(forKey: "showExport") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

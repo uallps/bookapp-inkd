@@ -25,122 +25,122 @@ struct NotesTests {
 
     // MARK: - Alta
 
-    @Test func unLibroNuevoNoTieneNotas() {
-        #expect(Book(title: "Dune").notes.isEmpty)
-    }
-
-    @Test func añadirUnaNotaLaVinculaAlLibro() {
-        var libro = Book(title: "Dune")
-        let añadida = libro.addNote(text: "Muy buena", page: 42)
+    @Test func añadirUnaNotaGuardaTextoTipoYPagina() {
+        var notas: [Note] = []
+        let añadida = notas.addNote(text: "Muy buena", page: 42)
         #expect(añadida)
-        #expect(libro.notes.count == 1)
-        #expect(libro.notes[0].text == "Muy buena")
-        #expect(libro.notes[0].kind == .note)
-        #expect(libro.notes[0].page == 42)
+        #expect(notas.count == 1)
+        #expect(notas[0].text == "Muy buena")
+        #expect(notas[0].kind == .note)
+        #expect(notas[0].page == 42)
     }
 
     @Test func añadirUnaCita() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "El miedo es el asesino de la mente", kind: .quote)
-        #expect(libro.notes[0].kind == .quote)
+        var notas: [Note] = []
+        notas.addNote(text: "El miedo es el asesino de la mente", kind: .quote)
+        #expect(notas[0].kind == .quote)
     }
 
     @Test func añadirNotaVaciaNoAgregaNada() {
-        var libro = Book(title: "Dune")
-        let añadida = libro.addNote(text: "   ")
+        var notas: [Note] = []
+        let añadida = notas.addNote(text: "   ")
         #expect(añadida == false)
-        #expect(libro.notes.isEmpty)
-    }
-
-    @Test func lasNotasDeUnLibroNoAparecenEnOtro() {
-        var a = Book(title: "A")
-        let b = Book(title: "B")
-        a.addNote(text: "Solo de A")
-        #expect(a.notes.count == 1)
-        #expect(b.notes.isEmpty)
+        #expect(notas.isEmpty)
     }
 
     // MARK: - Edición
 
     @Test func editarUnaNotaCambiaSuTexto() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "Antes")
-        var nota = libro.notes[0]
+        var notas: [Note] = []
+        notas.addNote(text: "Antes")
+        var nota = notas[0]
         nota.text = "Después"
-        libro.updateNote(nota)
-        #expect(libro.notes[0].text == "Después")
+        notas.updateNote(nota)
+        #expect(notas[0].text == "Después")
     }
 
     @Test func editarConTextoVacioConservaElAnterior() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "Antes")
-        var nota = libro.notes[0]
+        var notas: [Note] = []
+        notas.addNote(text: "Antes")
+        var nota = notas[0]
         nota.text = "  "
-        libro.updateNote(nota)
-        #expect(libro.notes[0].text == "Antes")
+        notas.updateNote(nota)
+        #expect(notas[0].text == "Antes")
     }
 
     @Test func editarUnaNotaQueNoExisteNoHaceNada() {
-        var libro = Book(title: "Dune")
-        libro.updateNote(Note(text: "Fantasma"))
-        #expect(libro.notes.isEmpty)
+        var notas: [Note] = []
+        notas.updateNote(Note(text: "Fantasma"))
+        #expect(notas.isEmpty)
     }
 
     // MARK: - Borrado
 
     @Test func borrarQuitaSoloEsaNota() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "Una")
-        libro.addNote(text: "Dos")
-        let borrada = libro.notes[0].id
-        libro.removeNote(id: borrada)
-        #expect(libro.notes.map(\.text) == ["Dos"])
+        var notas: [Note] = []
+        notas.addNote(text: "Una")
+        notas.addNote(text: "Dos")
+        notas.removeNote(id: notas[0].id)
+        #expect(notas.map(\.text) == ["Dos"])
     }
 
     // MARK: - Resumen de la fila
 
     @Test func sinNotasNoHayResumen() {
-        #expect(Book(title: "Dune").notesSummary == nil)
+        #expect([Note]().notesSummary == nil)
     }
 
     @Test func resumenEnSingularYPlural() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "a")
-        #expect(libro.notesSummary == "1 nota")
-        libro.addNote(text: "b")
-        #expect(libro.notesSummary == "2 notas")
-        libro.addNote(text: "c", kind: .quote)
-        #expect(libro.notesSummary == "2 notas · 1 cita")
-        libro.addNote(text: "d", kind: .quote)
-        #expect(libro.notesSummary == "2 notas · 2 citas")
+        var notas: [Note] = []
+        notas.addNote(text: "a")
+        #expect(notas.notesSummary == "1 nota")
+        notas.addNote(text: "b")
+        #expect(notas.notesSummary == "2 notas")
+        notas.addNote(text: "c", kind: .quote)
+        #expect(notas.notesSummary == "2 notas · 1 cita")
+        notas.addNote(text: "d", kind: .quote)
+        #expect(notas.notesSummary == "2 notas · 2 citas")
     }
 
     @Test func resumenSoloDeCitas() {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "a", kind: .quote)
-        #expect(libro.notesSummary == "1 cita")
+        var notas: [Note] = []
+        notas.addNote(text: "a", kind: .quote)
+        #expect(notas.notesSummary == "1 cita")
     }
 
-    // MARK: - Persistencia
+    // MARK: - Plugin
 
-    @Test func lasNotasSobrevivenAGuardarYLeer() throws {
-        var libro = Book(title: "Dune")
-        libro.addNote(text: "Cita", kind: .quote, page: 5)
-        let data = try JSONEncoder().encode(libro)
-        let leido = try JSONDecoder().decode(Book.self, from: data)
-        #expect(leido.notes.count == 1)
-        #expect(leido.notes[0].text == "Cita")
-        #expect(leido.notes[0].kind == .quote)
-        #expect(leido.notes[0].page == 5)
+    private func makePlugin(_ storage: MockPluginStorage<[Note]>? = nil) async -> NotesPlugin {
+        let plugin = NotesPlugin(config: AppConfig(), storage: storage ?? MockPluginStorage())
+        await plugin.load()
+        return plugin
     }
 
-    @Test func editarNotasDesdeElViewModelSeConserva() async {
-        let viewModel = LibraryViewModel(storageProvider: MockStorageProvider())
-        await viewModel.loadBooks()
-        var libro = viewModel.books[0]
-        libro.addNote(text: "Desde el detalle")
-        viewModel.updateBook(libro)
-        #expect(viewModel.books[0].notes.map(\.text) == ["Desde el detalle"])
+    @Test func lasNotasDeUnLibroNoAparecenEnOtro() async {
+        let plugin = await makePlugin()
+        let a = Book(title: "A"), b = Book(title: "B")
+        plugin.setNotes([Note(text: "Solo de A")], for: a.id)
+        #expect(plugin.notes(for: a.id).map(\.text) == ["Solo de A"])
+        #expect(plugin.notes(for: b.id).isEmpty)
+    }
+
+    @Test func lasNotasSeGuardanEnElAlmacenamientoDelPlugin() async throws {
+        let storage = MockPluginStorage<[Note]>()
+        let plugin = await makePlugin(storage)
+        let id = UUID()
+        plugin.setNotes([Note(text: "Cita", kind: .quote, page: 5)], for: id)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        let guardadas = try await storage.load()
+        #expect(guardadas.first?.bookID == id)
+        #expect(guardadas.first?.value.first?.page == 5)
+    }
+
+    @Test func alBorrarElLibroSeBorranSusNotas() async {
+        let plugin = await makePlugin()
+        let libro = Book(title: "A")
+        plugin.setNotes([Note(text: "x")], for: libro.id)
+        plugin.willDeleteBook(libro)
+        #expect(plugin.notes(for: libro.id).isEmpty)
     }
 }
 #endif

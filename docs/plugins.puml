@@ -1,0 +1,103 @@
+@startuml
+title Sistema de plugins de inkd (sesiones 7 y 8)
+hide empty members
+
+class LibraryViewModel
+class LibraryView
+class BookRowView
+class BookDetailView
+class SettingsView
+
+class PluginRegistry <<Singleton>> {
+  {static} shared
+  register(plugin)
+  notifyBookWillBeDeleted(book)
+  notifyBookDidDelete(id)
+  notifyBookDidChangeStatus(book, oldStatus)
+  bookRowViews(for) : [PluginView]
+  bookDetailViews(for) : [PluginView]
+  settingsViews() : [PluginView]
+  libraryFilterViews(for) : [PluginView]
+  libraryActionViews(for) : [PluginView]
+  visibleBooks(books) : [Book]
+}
+
+interface FeaturePlugin {
+  name : String
+}
+interface DataPlugin {
+  willDeleteBook(book)
+  didDeleteBook(id)
+  bookDidChangeStatus(book, oldStatus)
+}
+interface ViewPlugin {
+  isEnabled : Bool
+  bookRowView(for) : RowContent
+  bookDetailView(for) : DetailContent
+  settingsView() : SettingsContent
+}
+interface LibraryFilterPlugin {
+  isEnabled : Bool
+  libraryFilterView(for) : FilterContent
+  filter(books) : [Book]
+}
+
+interface LibraryActionPlugin {
+  isEnabled : Bool
+  libraryActionView(for) : ActionContent
+  actionSettingsView() : ActionSettings
+}
+
+class "PluginData<Value>" as PluginData
+interface "PluginStorageProvider<Value>" as PluginStorageProvider
+class "JSONPluginStorage<Value>" as JSONPluginStorage
+class "MockPluginStorage<Value>" as MockPluginStorage
+
+class ProgressPlugin
+class CategoriesPlugin
+class StatisticsPlugin
+class NotesPlugin
+class LoansPlugin
+class ReadingDatesPlugin
+class AbandonedPlugin
+class ExportPlugin
+
+LibraryViewModel ..> PluginRegistry : avisa
+LibraryView ..> PluginRegistry
+BookRowView ..> PluginRegistry
+BookDetailView ..> PluginRegistry
+SettingsView ..> PluginRegistry
+PluginRegistry o-- "*" FeaturePlugin
+
+FeaturePlugin <|-- DataPlugin
+FeaturePlugin <|-- ViewPlugin
+FeaturePlugin <|-- LibraryFilterPlugin
+
+DataPlugin <|.. ProgressPlugin
+ViewPlugin <|.. ProgressPlugin
+DataPlugin <|.. CategoriesPlugin
+ViewPlugin <|.. CategoriesPlugin
+LibraryFilterPlugin <|.. CategoriesPlugin
+DataPlugin <|.. NotesPlugin
+ViewPlugin <|.. NotesPlugin
+DataPlugin <|.. LoansPlugin
+ViewPlugin <|.. LoansPlugin
+DataPlugin <|.. ReadingDatesPlugin
+ViewPlugin <|.. ReadingDatesPlugin
+
+FeaturePlugin <|-- LibraryActionPlugin
+DataPlugin <|.. AbandonedPlugin
+ViewPlugin <|.. AbandonedPlugin
+LibraryActionPlugin <|.. ExportPlugin
+LibraryActionPlugin <|.. StatisticsPlugin
+AbandonedPlugin *-- PluginData
+
+ProgressPlugin *-- PluginData
+CategoriesPlugin *-- PluginData
+NotesPlugin *-- PluginData
+LoansPlugin *-- PluginData
+ReadingDatesPlugin *-- PluginData
+PluginData --> PluginStorageProvider
+PluginStorageProvider <|.. JSONPluginStorage
+PluginStorageProvider <|.. MockPluginStorage
+@enduml
