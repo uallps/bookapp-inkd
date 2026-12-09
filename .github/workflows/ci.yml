@@ -11,6 +11,10 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Pruebas del target inkdTests (producto base)
+        run: |
+          xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar los productos del proyecto de Xcode
         run: |
           for scheme in "inkd" "inkd Notas" "inkd Categorias" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Completo"; do
