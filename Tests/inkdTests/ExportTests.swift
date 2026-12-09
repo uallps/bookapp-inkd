@@ -29,7 +29,7 @@ struct ExportTests {
         let carpeta = FileManager.default.temporaryDirectory
             .appendingPathComponent("inkd-export-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: carpeta) }
-        let plugin = ExportPlugin(config: AppConfig(), directory: carpeta)
+        let plugin = ExportPlugin(config: makeTestConfig(), directory: carpeta)
         plugin.format = .markdown
         plugin.export(libros)
 
@@ -40,7 +40,7 @@ struct ExportTests {
 
     @Test func elRegistroOfreceLaAccionYSuAjuste() {
         let registry = PluginRegistry()
-        registry.register(ExportPlugin(config: AppConfig(), directory: FileManager.default.temporaryDirectory))
+        registry.register(ExportPlugin(config: makeTestConfig(), directory: FileManager.default.temporaryDirectory))
         #expect(registry.settingsViews().map(\.id) == ["Exportar biblioteca"])
         #expect(registry.bookRowViews(for: libros[0]).isEmpty)
     }
