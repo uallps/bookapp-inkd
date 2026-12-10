@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false            # si falla un producto, los demás siguen
       matrix:
-        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
+        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Completo]
     steps:
       - uses: actions/checkout@v4
       # Primero las pruebas: si alguna falla, el job se para y no hay paquete.
@@ -29,7 +29,7 @@ jobs:
           # sus condiciones, las mismas que su target (SWIFT_ACTIVE_COMPILATION_CONDITIONS).
           case "${{ matrix.producto }}" in
             Base)          CONDICIONES="" ;;
-            Completo)      CONDICIONES="Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar" ;;
+            Completo)      CONDICIONES="Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos" ;;
             *)             CONDICIONES="${{ matrix.producto }}" ;;
           esac
           xcodebuild test -project inkd.xcodeproj \
@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
+        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Completo]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar GTK 4
@@ -136,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Completo]
+        producto: [Base, Notas, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Completo]
     defaults:
       run:
         shell: pwsh

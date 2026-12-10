@@ -38,6 +38,10 @@ final class AppConfig {
     var showExport: Bool {
         didSet { store(showExport, forKey: "showExport") }
     }
+    /// Opcional: mostrar el marcado y el filtro de favoritos.
+    var showFavorites: Bool {
+        didSet { store(showFavorites, forKey: "showFavorites") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -55,6 +59,7 @@ final class AppConfig {
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
         showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
         showExport = defaults.object(forKey: "showExport") as? Bool ?? true
+        showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 
