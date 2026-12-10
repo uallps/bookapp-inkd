@@ -354,7 +354,7 @@
 		};
 		FA70A0022E9FF1BD0058A137 /* inkd Favoritos */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FA70A0032E9FF1BD0058A137 /* Build configuration list for PBXNativeTarget "inkd Favoritos" */;
+			buildConfigurationList = FA70A0032E9FF1BF0058A137 /* Build configuration list for PBXNativeTarget "inkd Favoritos" */;
 			buildPhases = (
 				FA70A0062E9FF1BD0058A137 /* Sources */,
 				FA70A0072E9FF1BD0058A137 /* Frameworks */,
