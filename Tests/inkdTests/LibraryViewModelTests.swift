@@ -2,48 +2,75 @@ import Foundation
 import Testing
 @testable import inkd
 
-/// Core: gestión de la biblioteca (alta, consulta, edición, cambio de estado, eliminación)
-/// y persistencia. Siempre con `MockStorageProvider`: no se toca el disco.
+/// Core: gestión de la biblioteca (alta, consulta, edición, cambio de estado, eliminación) y
+/// persistencia. No hay vistas ni disco: se le pasa un espía en lugar del almacenamiento de
+/// verdad y un registro de plugins propio.
+@Suite("ViewModel: LibraryViewModel")
 struct LibraryViewModelTests {
-    /// Una biblioteca ya cargada con los dos libros de prueba del Mock.
-    private func makeViewModel() async -> LibraryViewModel {
-        let viewModel = LibraryViewModel(storageProvider: MockStorageProvider())
-        await viewModel.loadBooks()
-        return viewModel
+    /// Una biblioteca ya cargada con dos libros: «A» (por leer, sin autor) y «B» (leído, con autor).
+    private let libroA = Book(title: "A")
+    private let libroB = Book(title: "B", author: "Autora B", status: .read)
+
+    private func loadedViewModel(_ libros: [Book]? = nil) async -> LibraryViewModel {
+        await makeViewModel(
+            storage: SpyBookStorageProvider(booksToLoad: libros ?? [libroA, libroB]),
+            registry: PluginRegistry())
     }
 
-    // MARK: - Carga
+    // MARK: - Cargar
 
-    @Test func cargaLosLibrosDelAlmacenamiento() async {
-        let viewModel = await makeViewModel()
-        #expect(viewModel.books.map(\.title) == ["Libro de prueba 1", "Libro de prueba 2"])
+    @Test("Al cargar, los libros guardados sustituyen a los de ejemplo")
+    func loadReplacesExamples() async {
+        let viewModel = await loadedViewModel()
+        #expect(viewModel.books.map(\.title) == ["A", "B"])
     }
 
-    @Test func siElAlmacenamientoFallaSeQuedanLosLibrosDeEjemplo() async {
-        let viewModel = LibraryViewModel(storageProvider: FailingStorageProvider())
-        await viewModel.loadBooks()
+    @Test("Si falla la carga, se quedan los libros de ejemplo")
+    func failedLoadKeepsExamples() async {
+        let storage = SpyBookStorageProvider()
+        storage.failsOnLoad = true
+        let viewModel = await makeViewModel(storage: storage, registry: PluginRegistry())
         #expect(viewModel.books.contains { $0.title == "Cien años de soledad" })
+    }
+
+    @Test("Solo carga la primera vez")
+    func loadsOnlyOnce() async {
+        let storage = SpyBookStorageProvider(booksToLoad: [Book(title: "Primera carga")])
+        let viewModel = await makeViewModel(storage: storage, registry: PluginRegistry())
+
+        storage.booksToLoad = [Book(title: "Segunda carga")]
+        await viewModel.loadBooks()
+
+        #expect(viewModel.books.map(\.title) == ["Primera carga"])
     }
 
     // MARK: - Alta
 
-    @Test func añadirUnLibroConTituloLoAgrega() async {
-        let viewModel = await makeViewModel()
-        #expect(viewModel.addBook(title: "Dune", author: "Frank Herbert"))
+    @Test("Añadir un libro con título lo agrega al final")
+    func addAppendsBook() async {
+        let viewModel = await loadedViewModel()
+
+        let añadido = viewModel.addBook(title: "Dune", author: "Frank Herbert")
+
+        #expect(añadido)
         #expect(viewModel.books.last?.title == "Dune")
         #expect(viewModel.books.last?.author == "Frank Herbert")
         #expect(viewModel.books.last?.status == .toRead)
     }
 
-    @Test func añadirSinTituloNoAgregaNada() async {
-        let viewModel = await makeViewModel()
-        let antes = viewModel.books.count
-        #expect(viewModel.addBook(title: "   ") == false)
-        #expect(viewModel.books.count == antes)
+    @Test("Añadir sin título no agrega nada", arguments: ["", "   ", " \n "])
+    func addWithoutTitleDoesNothing(title: String) async {
+        let viewModel = await loadedViewModel()
+
+        let añadido = viewModel.addBook(title: title)
+
+        #expect(añadido == false)
+        #expect(viewModel.books.count == 2)
     }
 
-    @Test func añadirLimpiaElTituloYElAutorVacio() async {
-        let viewModel = await makeViewModel()
+    @Test("Añadir limpia el título y deja sin autor si está vacío")
+    func addCleansTitleAndAuthor() async {
+        let viewModel = await loadedViewModel()
         viewModel.addBook(title: "  Dune ", author: "   ")
         #expect(viewModel.books.last?.title == "Dune")
         #expect(viewModel.books.last?.author == nil)
@@ -51,98 +78,148 @@ struct LibraryViewModelTests {
 
     // MARK: - Consulta
 
-    @Test func buscaUnLibroPorId() async {
-        let viewModel = await makeViewModel()
-        let primero = viewModel.books[0]
-        #expect(viewModel.book(id: primero.id)?.title == primero.title)
+    @Test("Busca un libro por id")
+    func findsBookByID() async {
+        let viewModel = await loadedViewModel()
+        #expect(viewModel.book(id: libroA.id)?.title == "A")
         #expect(viewModel.book(id: UUID()) == nil)
     }
 
     // MARK: - Edición
 
-    @Test func editarCambiaTituloYAutor() async {
-        let viewModel = await makeViewModel()
-        var libro = viewModel.books[0]
+    @Test("Editar cambia título y autor de ese libro")
+    func updateChangesTitleAndAuthor() async {
+        let viewModel = await loadedViewModel()
+        var libro = libroA
         libro.title = "Nuevo título"
         libro.author = "Nueva autora"
+
         viewModel.updateBook(libro)
+
         #expect(viewModel.books[0].title == "Nuevo título")
         #expect(viewModel.books[0].author == "Nueva autora")
+        #expect(viewModel.books[1].title == "B")
     }
 
-    @Test func editarConTituloVacioConservaElAnterior() async {
-        let viewModel = await makeViewModel()
-        var libro = viewModel.books[0]
-        let tituloOriginal = libro.title
+    @Test("Editar con título vacío conserva el anterior")
+    func updateWithEmptyTitleKeepsOld() async {
+        let viewModel = await loadedViewModel()
+        var libro = libroA
         libro.title = "   "
         viewModel.updateBook(libro)
-        #expect(viewModel.books[0].title == tituloOriginal)
+        #expect(viewModel.books[0].title == "A")
     }
 
-    @Test func editarConAutorVacioLoQuita() async {
-        let viewModel = await makeViewModel()
-        var libro = viewModel.books[1]   // el segundo tiene autor
+    @Test("Editar con autor vacío lo quita")
+    func updateWithEmptyAuthorRemovesIt() async {
+        let viewModel = await loadedViewModel()
+        var libro = libroB
         libro.author = ""
         viewModel.updateBook(libro)
         #expect(viewModel.books[1].author == nil)
     }
 
-    @Test func editarUnLibroQueNoExisteNoHaceNada() async {
-        let viewModel = await makeViewModel()
-        let antes = viewModel.books.map(\.title)
-        viewModel.updateBook(Book(title: "Fantasma"))
-        #expect(viewModel.books.map(\.title) == antes)
-    }
-
     // MARK: - Cambio de estado
 
-    @Test func setStatusCambiaElEstado() async {
-        let viewModel = await makeViewModel()
-        let id = viewModel.books[0].id
-        viewModel.setStatus(id: id, .read)
-        #expect(viewModel.book(id: id)?.status == .read)
+    @Test("setStatus cambia el estado")
+    func setStatusChangesStatus() async {
+        let viewModel = await loadedViewModel()
+        viewModel.setStatus(id: libroA.id, .read)
+        #expect(viewModel.book(id: libroA.id)?.status == .read)
     }
 
-    @Test func advanceStatusRecorreLosTresEstados() async {
-        let viewModel = await makeViewModel()
-        let id = viewModel.books[0].id   // empieza «Por leer»
-        viewModel.advanceStatus(id: id)
-        #expect(viewModel.book(id: id)?.status == .reading)
-        viewModel.advanceStatus(id: id)
-        #expect(viewModel.book(id: id)?.status == .read)
-        viewModel.advanceStatus(id: id)
-        #expect(viewModel.book(id: id)?.status == .toRead)
+    @Test("advanceStatus recorre los tres estados y vuelve al primero", arguments: [
+        (1, ReadingStatus.reading), (2, .read), (3, .toRead),
+    ])
+    func advanceStatusCycles(times: Int, expected: ReadingStatus) async {
+        let viewModel = await loadedViewModel()
+        for _ in 0..<times {
+            viewModel.advanceStatus(id: libroA.id)
+        }
+        #expect(viewModel.book(id: libroA.id)?.status == expected)
     }
 
     // MARK: - Eliminación
 
-    @Test func eliminarQuitaSoloEseLibro() async {
-        let viewModel = await makeViewModel()
-        let borrado = viewModel.books[0].id
-        let restante = viewModel.books[1].id
-        viewModel.removeBook(id: borrado)
-        #expect(viewModel.books.count == 1)
-        #expect(viewModel.book(id: borrado) == nil)
-        #expect(viewModel.book(id: restante) != nil)
+    @Test("Borrar quita solo ese libro")
+    func removeDeletesOnlyThatBook() async {
+        let viewModel = await loadedViewModel()
+        viewModel.removeBook(id: libroA.id)
+        #expect(viewModel.books.map(\.title) == ["B"])
+        #expect(viewModel.book(id: libroA.id) == nil)
     }
 
-    // MARK: - Persistencia
+    @Test("Con un id que no existe, nada cambia")
+    func unknownIDChangesNothing() async {
+        let viewModel = await loadedViewModel()
+        let desconocido = UUID()
 
-    @Test func cadaCambioSeGuardaEnElAlmacenamiento() async throws {
-        let almacen = MockStorageProvider()
-        let viewModel = LibraryViewModel(storageProvider: almacen)
-        await viewModel.loadBooks()
+        viewModel.setStatus(id: desconocido, .read)
+        viewModel.advanceStatus(id: desconocido)
+        viewModel.updateBook(Book(id: desconocido, title: "Fantasma"))
+        viewModel.removeBook(id: desconocido)
+
+        #expect(viewModel.books.map(\.title) == ["A", "B"])
+        #expect(viewModel.books[0].status == .toRead)
+    }
+
+    // MARK: - Guardar
+
+    @Test("Cada cambio se guarda")
+    func changesAreSaved() async {
+        let storage = SpyBookStorageProvider(booksToLoad: [libroA])
+        let viewModel = await makeViewModel(storage: storage, registry: PluginRegistry())
+
         viewModel.addBook(title: "Dune")
-        // El guardado es asíncrono (una Task): se deja correr antes de comprobar.
-        try await Task.sleep(nanoseconds: 200_000_000)
-        let guardados = try await almacen.loadBooks()
-        #expect(guardados.contains { $0.title == "Dune" })
+        // El guardado es asíncrono: se espera a que termine antes de mirar el espía.
+        await viewModel.lastSave?.value
+
+        #expect(storage.savedLists.last?.map(\.title) == ["A", "Dune"])
+    }
+
+    @Test("Cambiar de estado, editar y borrar también se guardan")
+    func everyOperationIsSaved() async {
+        let storage = SpyBookStorageProvider(booksToLoad: [libroA, libroB])
+        let viewModel = await makeViewModel(storage: storage, registry: PluginRegistry())
+
+        viewModel.advanceStatus(id: libroA.id)
+        await viewModel.lastSave?.value
+        #expect(storage.savedLists.last?[0].status == .reading)
+
+        viewModel.removeBook(id: libroB.id)
+        await viewModel.lastSave?.value
+        #expect(storage.savedLists.last?.map(\.title) == ["A"])
+    }
+
+    @Test("Si el guardado falla, la app no se rompe y la lista se conserva")
+    func failedSaveKeepsList() async {
+        let viewModel = LibraryViewModel(storageProvider: FailingSaveStorage(), registry: PluginRegistry())
+        await viewModel.loadBooks()
+
+        viewModel.addBook(title: "Dune")
+        await viewModel.lastSave?.value
+
+        #expect(viewModel.books.last?.title == "Dune")
+    }
+
+    // MARK: - Avisos a los plugins (observador)
+
+    @Test("Al borrar, avisa a los plugins de datos antes y después")
+    func removeNotifiesPlugins() async {
+        let registry = PluginRegistry()
+        let espia = SpyDataPlugin()
+        registry.register(espia)
+        let viewModel = await makeViewModel(
+            storage: SpyBookStorageProvider(booksToLoad: [libroA]), registry: registry)
+
+        viewModel.removeBook(id: libroA.id)
+
+        #expect(espia.events == ["va a borrar A", "borrado"])
     }
 }
 
-/// Un almacenamiento que siempre falla, para probar que la app no se rompe.
-private struct FailingStorageProvider: BookStorageProvider {
-    struct Failure: Error {}
-    func loadBooks() async throws -> [Book] { throw Failure() }
-    func saveBooks(books: [Book]) async throws { throw Failure() }
+/// Un almacenamiento que carga bien y siempre falla al guardar.
+private final class FailingSaveStorage: BookStorageProvider {
+    func loadBooks() async throws -> [Book] { [] }
+    func saveBooks(books: [Book]) async throws { throw SimulatedError() }
 }

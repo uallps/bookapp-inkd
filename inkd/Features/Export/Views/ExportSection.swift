@@ -24,4 +24,17 @@ struct ExportSection: View {
         }
     }
 }
+
+#Preview("Sin exportar") {
+    Form { ExportSection(format: .constant(.csv), message: nil, export: {}) }
+}
+
+#Preview("Exportado") {
+    Form {
+        ExportSection(
+            format: .constant(.markdown),
+            message: "Guardados 5 libros en biblioteca.md (carpeta Documentos)",
+            export: {})
+    }
+}
 #endif

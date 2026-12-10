@@ -111,7 +111,7 @@ struct NotesTests {
     // MARK: - Plugin
 
     private func makePlugin(_ storage: MockPluginStorage<[Note]>? = nil) async -> NotesPlugin {
-        let plugin = NotesPlugin(config: AppConfig(), storage: storage ?? MockPluginStorage())
+        let plugin = NotesPlugin(config: makeTestConfig(), storage: storage ?? MockPluginStorage())
         await plugin.load()
         return plugin
     }
@@ -129,7 +129,7 @@ struct NotesTests {
         let plugin = await makePlugin(storage)
         let id = UUID()
         plugin.setNotes([Note(text: "Cita", kind: .quote, page: 5)], for: id)
-        try await Task.sleep(nanoseconds: 200_000_000)
+        await plugin.lastSave?.value
         let guardadas = try await storage.load()
         #expect(guardadas.first?.bookID == id)
         #expect(guardadas.first?.value.first?.page == 5)
@@ -141,6 +141,29 @@ struct NotesTests {
         plugin.setNotes([Note(text: "x")], for: libro.id)
         plugin.willDeleteBook(libro)
         #expect(plugin.notes(for: libro.id).isEmpty)
+    }
+
+    // Prueba de integración: ViewModel + registro + plugin, juntos. Solo el almacenamiento es un espía.
+    @Test("Al borrar un libro en la biblioteca, el plugin borra sus notas")
+    func deletingBookDeletesItsNotes() async {
+        let libro = Book(title: "Con datos")
+        let plugin = await makePlugin()
+        plugin.setNotes([Note(text: "x")], for: libro.id)
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let viewModel = await makeViewModel(
+            storage: SpyBookStorageProvider(booksToLoad: [libro]), registry: registry)
+
+        viewModel.removeBook(id: libro.id)
+
+        #expect(plugin.notes(for: libro.id).isEmpty)
+    }
+
+    @Test("Sin fichero guardado, el plugin trae las notas de los libros de ejemplo")
+    func withoutFileKeepsSampleNotes() async {
+        let plugin = NotesPlugin(config: makeTestConfig(), storage: FailingPluginStorage())
+        await plugin.load()
+        #expect(plugin.notes(for: Book.sampleSolitudeID).count == 1)
     }
 }
 #endif

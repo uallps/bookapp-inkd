@@ -16,4 +16,12 @@ struct CategoryFilterSection: View {
         }
     }
 }
+
+#Preview("Filtro") {
+    Form {
+        CategoryFilterSection(
+            options: [.all, .uncategorized, .category("Fantasía"), .category("Novela")],
+            selection: .constant(.all))
+    }
+}
 #endif

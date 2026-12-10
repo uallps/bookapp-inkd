@@ -82,3 +82,13 @@ struct LibraryView: View {
         )
     }
 }
+
+// Vistas previas: el lienzo de Xcode las dibuja sin ejecutar la app. Usan libros en memoria
+// y no tocan books.json. En Linux y Windows solo se comprueba que compilan.
+#Preview("Con libros") {
+    LibraryView(storageProvider: MockStorageProvider(books: MockStorageProvider.exampleBooks))
+}
+
+#Preview("Vacía") {
+    LibraryView(storageProvider: MockStorageProvider(books: []))
+}

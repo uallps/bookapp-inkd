@@ -59,3 +59,16 @@ struct BookDetailView: View {
         )
     }
 }
+
+// `.constant` crea un Binding fijo: el detalle se ve, pero lo que se escribe no se guarda.
+#Preview("Con autor") {
+    NavigationStack {
+        BookDetailView(book: .constant(MockStorageProvider.exampleBooks[1]))
+    }
+}
+
+#Preview("Sin autor") {
+    NavigationStack {
+        BookDetailView(book: .constant(MockStorageProvider.exampleBooks[3]))
+    }
+}

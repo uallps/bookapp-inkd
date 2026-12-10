@@ -28,6 +28,9 @@ final class NotesPlugin: DataPlugin, ViewPlugin {
         await data.load()
     }
 
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    var lastSave: _Concurrency.Task<Void, Never>? { data.lastSave }
+
     /// Las notas de un libro.
     func notes(for bookID: UUID) -> [Note] {
         data[bookID] ?? []

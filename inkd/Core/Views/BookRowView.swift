@@ -29,3 +29,30 @@ struct BookRowView: View {
         }
     }
 }
+
+// Una vista previa por caso. Los plugins los registra la app al arrancar y en una vista
+// previa no arranca: aquí no se ve lo que ellos añaden.
+#Preview("Por leer") {
+    BookRowView(book: MockStorageProvider.exampleBooks[2], advanceStatus: {})
+        .padding()
+}
+
+#Preview("Leyendo") {
+    BookRowView(book: MockStorageProvider.exampleBooks[1], advanceStatus: {})
+        .padding()
+}
+
+#Preview("Leído") {
+    BookRowView(book: MockStorageProvider.exampleBooks[0], advanceStatus: {})
+        .padding()
+}
+
+#Preview("Sin autor") {
+    BookRowView(book: MockStorageProvider.exampleBooks[3], advanceStatus: {})
+        .padding()
+}
+
+#Preview("Título muy largo") {
+    BookRowView(book: MockStorageProvider.exampleBooks[4], advanceStatus: {})
+        .padding()
+}
