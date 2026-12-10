@@ -47,4 +47,26 @@ struct ReadingDatesSection: View {
         )
     }
 }
+
+#Preview("Sin fechas") {
+    Form { ReadingDatesSection(dates: .constant(ReadingDates()), draft: .constant(ReadingDatesDraft())) }
+}
+
+#Preview("Leído") {
+    Form {
+        ReadingDatesSection(
+            dates: .constant(ReadingDates(
+                startedAt: Date(timeIntervalSince1970: 1_756_684_800),
+                finishedAt: Date(timeIntervalSince1970: 1_760_486_400))),
+            draft: .constant(ReadingDatesDraft()))
+    }
+}
+
+#Preview("Rango no válido") {
+    Form {
+        ReadingDatesSection(
+            dates: .constant(ReadingDates(startedAt: Date(timeIntervalSince1970: 1_756_684_800))),
+            draft: .constant(ReadingDatesDraft(invalidRange: true)))
+    }
+}
 #endif

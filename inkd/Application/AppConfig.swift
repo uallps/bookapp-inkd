@@ -17,6 +17,10 @@ final class AppConfig {
     var showCategories: Bool {
         didSet { store(showCategories, forKey: "showCategories") }
     }
+    /// F5: mostrar el total de libros y su recuento por estado.
+    var showStatistics: Bool {
+        didSet { store(showStatistics, forKey: "showStatistics") }
+    }
     /// O1: mostrar «Prestado a…» en la lista.
     var showLoans: Bool {
         didSet { store(showLoans, forKey: "showLoans") }
@@ -46,11 +50,18 @@ final class AppConfig {
         self.defaults = defaults
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
         showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
+        showStatistics = defaults.object(forKey: "showStatistics") as? Bool ?? true
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
         showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
         showExport = defaults.object(forKey: "showExport") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
+    }
+
+    /// Una configuración para las vistas previas, con unos ajustes propios: cambiar un
+    /// interruptor en el lienzo no toca los ajustes de la app de verdad.
+    static var preview: AppConfig {
+        AppConfig(defaults: UserDefaults(suiteName: "inkd.previews")!)
     }
 
     private func store(_ value: Any, forKey key: String) {

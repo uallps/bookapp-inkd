@@ -33,7 +33,7 @@ struct ReadingDatesTests {
     /// El ViewModel no conoce el plugin: avisa al registro y el plugin reacciona.
     @Test func elCambioDeEstadoEnElViewModelApuntaLaFecha() async {
         let registry = PluginRegistry()
-        let plugin = ReadingDatesPlugin(config: AppConfig(), storage: MockPluginStorage())
+        let plugin = ReadingDatesPlugin(config: makeTestConfig(), storage: MockPluginStorage())
         await plugin.load()
         registry.register(plugin)
         let viewModel = LibraryViewModel(storageProvider: MockStorageProvider(), registry: registry)

@@ -23,13 +23,14 @@ Un producto es una selección de características, y cada característica es un 
 | Base | Solo el núcleo | scheme `inkd` | `swift run inkd` |
 | Notas | Notas y citas (F2) | scheme `inkd Notas` | `swift run --traits Notas inkd` |
 | Categorias | Categorías (F3) | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
+| Estadisticas | Estadísticas: total y recuento por estado (F5) | scheme `inkd Estadisticas` | `swift run --traits Estadisticas inkd` |
 | Prestamos | Préstamos | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
 | FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
 | Abandonados | Libros abandonados, con página y motivo | scheme `inkd Abandonados` | `swift run --traits Abandonados inkd` |
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
-Pendientes de implementar: F1, F4, F5 y el resto de características originales.
+Pendientes de implementar: F1, F4 y el resto de características originales.
 
 ## Arquitectura: plugins (sesiones 7 y 8)
 
@@ -48,7 +49,7 @@ inkd/
 | `DataPlugin` | Datos propios; el registro avisa al borrar un libro o cambiar su estado |
 | `ViewPlugin` | Vistas en la fila, el detalle y Ajustes |
 | `LibraryFilterPlugin` | Controles encima de la lista y filtrado de la biblioteca |
-| `LibraryActionPlugin` | Acciones sobre la biblioteca entera, debajo de la lista |
+| `LibraryActionPlugin` | Acciones o resúmenes sobre la biblioteca entera, debajo de la lista |
 
 El diagrama de clases está en [docs/plugins.puml](docs/plugins.puml).
 
@@ -85,19 +86,38 @@ dentro de un `books.json` anterior a los plugins ya no se leen.
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
 así que en Linux y Windows no se compila y la app guarda siempre en JSON.
 
-## Pruebas
+## Pruebas y vistas previas (sesión 10)
 
-Pruebas unitarias con Swift Testing en `Tests/inkdTests/`. Las del núcleo siempre se
-ejecutan; las de cada característica están dentro de su `#if` y solo con su trait:
+Las pruebas están en `Tests/inkdTests/`, con Swift Testing, y se ejecutan **una vez por producto**:
+las de cada característica están dentro de su `#if` y solo existen en los productos que la llevan.
 
-```sh
-swift test                                              # núcleo
-swift test --traits Notas,Categorias                    # núcleo + F2 + F3
-swift test --traits Completo                            # todo
-```
+| Dónde | Cómo |
+|---|---|
+| Xcode | `Cmd+U` con el scheme `inkd` (producto base, target `inkdTests`) |
+| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Notas Categorias Prestamos FechasLectura Abandonados Exportar"` |
+| Linux y Windows | `swift test` (base) o `swift test --traits Completo` |
 
-La CI las ejecuta en Linux y Windows en cada push. Las pruebas del almacenamiento usan
-`MockStorageProvider` (o un fichero temporal con nombre único) y nunca tocan tu `books.json`.
+Qué se prueba, sin disco ni interfaz (los dobles están en `TestDoubles.swift`):
+
+| Tipo | Ejemplos |
+|---|---|
+| Unitarias | `Book` y su JSON, `LibraryViewModel` con un espía de almacenamiento, `AppConfig`, cada característica |
+| Integración | Borrar un libro en el ViewModel y comprobar que **cada plugin de datos** borra el suyo |
+| Almacenamiento | `JSONStorageProvider` y `JSONPluginStorage` escriben en una carpeta temporal, nunca en Documentos |
+
+Para que el código se deje probar, el ViewModel recibe el almacenamiento y el registro de plugins,
+y guarda `lastSave` (las pruebas esperan con `await viewModel.lastSave?.value`, sin `sleep`).
+
+**Vistas previas.** Cada vista tiene `#Preview` con libros de ejemplo
+(`MockStorageProvider.exampleBooks`) y una configuración propia (`AppConfig.preview`): no tocan
+`books.json` ni los ajustes de la app. En Linux y Windows solo se comprueba que compilan.
+Los plugins los registra la app al arrancar y en una vista previa no arranca, así que la fila
+no enseña lo que ellos añaden; sus secciones tienen vistas previas propias.
+
+**Pipeline.** `productos.yml` ejecuta las pruebas de cada producto antes de compilarlo, en los
+tres sistemas, y en cada pull request comenta los enlaces de descarga de los paquetes.
+`main` está protegido: solo se entra por pull request, con las comprobaciones en verde y una
+aprobación (Settings → Rules → Rulesets).
 
 ## Flujo de trabajo con Git (Git Flow)
 

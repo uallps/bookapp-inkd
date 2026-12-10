@@ -59,3 +59,12 @@ struct OptionalCaption: View {
         }
     }
 }
+
+#Preview("Texto de la fila") {
+    VStack(alignment: .leading) {
+        OptionalCaption(text: "2 notas · 1 cita")
+        OptionalCaption(text: "Prestado a Lucía", color: .purple)
+        OptionalCaption(text: nil)
+    }
+    .padding()
+}

@@ -14,6 +14,9 @@ struct InkdApp: App {
 #if Categorias
         PluginRegistry.shared.register(CategoriesPlugin(config: config))
 #endif
+#if Estadisticas
+        PluginRegistry.shared.register(StatisticsPlugin(config: config))
+#endif
 #if FechasLectura
         PluginRegistry.shared.register(ReadingDatesPlugin(config: config))
 #endif
