@@ -28,6 +28,7 @@ Un producto es una selección de características, y cada característica es un 
 | FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
 | Abandonados | Libros abandonados, con página y motivo | scheme `inkd Abandonados` | `swift run --traits Abandonados inkd` |
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
+| Favoritos | Marcar libros como favoritos y filtrarlos (**opcional, no CORE**) | scheme `inkd Favoritos` | `swift run --traits Favoritos inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
 Pendientes de implementar: F1, F4 y el resto de características originales.
@@ -52,6 +53,11 @@ inkd/
 | `LibraryActionPlugin` | Acciones o resúmenes sobre la biblioteca entera, debajo de la lista |
 
 El diagrama de clases está en [docs/plugins.puml](docs/plugins.puml).
+
+**Favoritos** es una característica opcional, no CORE: no cambia `Book`. Su plugin guarda
+en `favorites.json` solo los ids marcados, muestra una estrella en la fila y un interruptor
+en el detalle, y aporta el filtro «Solo favoritos» a la biblioteca. Al desactivarlo en
+Ajustes se ocultan sus controles y deja de filtrar, pero las marcas se conservan.
 
 ### Cómo añadir una característica
 
@@ -80,7 +86,7 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 | SwiftData | `inkd.store` en Application Support | Ajustes → Almacenamiento (solo macOS e iOS) |
 
 Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `categories.json`,
-`notes.json`, `loans.json`, `reading-dates.json` y `abandoned.json`. Los datos de características que hubiera
+`notes.json`, `loans.json`, `reading-dates.json`, `abandoned.json` y `favorites.json`. Los datos de características que hubiera
 dentro de un `books.json` anterior a los plugins ya no se leen.
 
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
@@ -94,7 +100,7 @@ las de cada característica están dentro de su `#if` y solo existen en los prod
 | Dónde | Cómo |
 |---|---|
 | Xcode | `Cmd+U` con el scheme `inkd` (producto base, target `inkdTests`) |
-| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Notas Categorias Prestamos FechasLectura Abandonados Exportar"` |
+| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Notas Categorias Prestamos FechasLectura Abandonados Exportar Favoritos"` |
 | Linux y Windows | `swift test` (base) o `swift test --traits Completo` |
 
 Qué se prueba, sin disco ni interfaz (los dobles están en `TestDoubles.swift`):

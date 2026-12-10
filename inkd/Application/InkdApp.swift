@@ -32,6 +32,9 @@ struct InkdApp: App {
 #if Exportar
         PluginRegistry.shared.register(ExportPlugin(config: config))
 #endif
+#if Favoritos
+        PluginRegistry.shared.register(FavoritesPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 

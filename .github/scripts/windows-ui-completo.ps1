@@ -9,7 +9,7 @@ $bin = swift build --product inkd --traits $traits --show-bin-path
 
 # Empezar sin libros guardados (¡en local borra tu biblioteca de Documentos!) ni ajustes
 # (UserDefaults en Windows: %LOCALAPPDATA%\inkd.exe.plist).
-foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned") {
+foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned", "favorites") {
     Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
 }
 Remove-Item (Join-Path $env:LOCALAPPDATA "inkd.exe.plist") -ErrorAction SilentlyContinue
