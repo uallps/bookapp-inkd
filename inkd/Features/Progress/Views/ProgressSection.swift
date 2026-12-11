@@ -102,4 +102,43 @@ struct ProgressSection: View {
         text.trimmingCharacters(in: .whitespaces).isEmpty
     }
 }
+
+// Vistas previas: un estado por caso importante. Usan `.constant`, así no hace falta
+// el plugin ni se guarda nada.
+
+#Preview("Sin empezar") {
+    Form { ProgressSection(progress: .constant(BookProgress()), draft: .constant(ProgressDraft())) }
+}
+
+#Preview("A medias") {
+    Form {
+        ProgressSection(
+            progress: .constant(BookProgress(totalPages: 880, currentPage: 312)),
+            draft: .constant(ProgressDraft()))
+    }
+}
+
+#Preview("Sin total de páginas") {
+    Form {
+        ProgressSection(
+            progress: .constant(BookProgress(totalPages: nil, currentPage: 45)),
+            draft: .constant(ProgressDraft()))
+    }
+}
+
+#Preview("Terminado") {
+    Form {
+        ProgressSection(
+            progress: .constant(BookProgress(totalPages: 471, currentPage: 471)),
+            draft: .constant(ProgressDraft()))
+    }
+}
+
+#Preview("Página fuera de rango") {
+    Form {
+        ProgressSection(
+            progress: .constant(BookProgress(totalPages: 300, currentPage: 120)),
+            draft: .constant(ProgressDraft(totalPages: nil, currentPage: "450")))
+    }
+}
 #endif

@@ -111,7 +111,7 @@ struct ProgressTests {
     /// El Mock se crea dentro de la función y no como valor por defecto del parámetro:
     /// un valor por defecto se evalúa fuera del MainActor y Swift avisa.
     private func makePlugin(_ almacen: MockPluginStorage<BookProgress>? = nil) async -> ProgressPlugin {
-        let plugin = ProgressPlugin(config: AppConfig(), storage: almacen ?? MockPluginStorage())
+        let plugin = ProgressPlugin(config: makeTestConfig(), storage: almacen ?? MockPluginStorage())
         await plugin.load()
         return plugin
     }
@@ -133,8 +133,7 @@ struct ProgressTests {
         plugin.setProgress(BookProgress(totalPages: 300, currentPage: 10), for: libro)
         plugin.setProgress(BookProgress(totalPages: 300, currentPage: 90), for: libro)
         #expect(plugin.progress(for: libro)?.currentPage == 90)
-        // El guardado es asíncrono (una Task): se deja correr antes de comprobar.
-        try await Task.sleep(nanoseconds: 200_000_000)
+        await plugin.lastSave?.value  // el guardado es asíncrono: se espera a que acabe
         #expect(try await almacen.load().count == 1)
     }
 
@@ -160,11 +159,11 @@ struct ProgressTests {
         #expect(plugin.progress(for: otro)?.currentPage == 7)
     }
 
-    @Test func loGuardadoSeRecuperaEnOtroPlugin() async throws {
+    @Test func loGuardadoSeRecuperaEnOtroPlugin() async {
         let almacen = MockPluginStorage<BookProgress>()
         let primero = await makePlugin(almacen)
         primero.setProgress(BookProgress(totalPages: 300, currentPage: 120), for: libro)
-        try await Task.sleep(nanoseconds: 200_000_000)
+        await primero.lastSave?.value
         let segundo = await makePlugin(almacen)
         #expect(segundo.progress(for: libro) == BookProgress(totalPages: 300, currentPage: 120))
     }
@@ -177,25 +176,73 @@ struct ProgressTests {
         #expect(leido.first?.value == entrada.value)
     }
 
+    @Test func sinFicheroSeQuedanLosDatosDeEjemplo() async {
+        let plugin = ProgressPlugin(config: makeTestConfig(), storage: FailingPluginStorage())
+        await plugin.load()
+        #expect(plugin.progress(for: Book.sampleWindID)?.percentage == 35)
+    }
+
+    @Test func alAvisarDelBorradoSeBorraSuProgreso() async {
+        let libro = Book(title: "Con progreso")
+        let plugin = await makePlugin()
+        plugin.setProgress(BookProgress(totalPages: 100, currentPage: 10), for: libro.id)
+
+        plugin.willDeleteBook(libro)
+
+        #expect(plugin.progress(for: libro.id) == nil)
+    }
+
+    // MARK: - Ajuste (feature flag en ejecución)
+
+    @Test func elProgresoEstaApagadoPorDefecto() async {
+        let plugin = await makePlugin()
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let libro = Book(title: "Con progreso")
+        plugin.setProgress(BookProgress(totalPages: 100, currentPage: 10), for: libro.id)
+
+        #expect(plugin.isEnabled == false)
+        #expect(registry.bookRowViews(for: libro).isEmpty)
+        #expect(registry.bookDetailViews(for: libro).isEmpty)
+        #expect(registry.settingsViews().count == 1)  // el interruptor sigue en Ajustes
+    }
+
+    @Test func alEncenderloSeVenSusVistasYSeConservanLosDatos() async {
+        let config = makeTestConfig()
+        let plugin = ProgressPlugin(config: config, storage: MockPluginStorage())
+        await plugin.load()
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let libro = Book(title: "Con progreso")
+        plugin.setProgress(BookProgress(totalPages: 100, currentPage: 10), for: libro.id)
+
+        config.showProgress = true
+
+        #expect(registry.bookRowViews(for: libro).count == 1)
+        #expect(registry.bookDetailViews(for: libro).count == 1)
+        #expect(plugin.progress(for: libro.id)?.percentage == 10)
+    }
+
     // MARK: - Integración con el ViewModel y el registro
 
     /// El ViewModel no conoce el plugin: al borrar un libro avisa al registro y el
     /// plugin borra su progreso. El de los demás libros se queda.
-    @Test func alBorrarElLibroEnElViewModelSeBorraSuProgreso() async {
-        let registry = PluginRegistry()
+    @Test("Al borrar un libro en la biblioteca, el plugin borra su progreso")
+    func alBorrarElLibroEnElViewModelSeBorraSuProgreso() async {
+        let borrado = Book(title: "Se borra")
+        let otro = Book(title: "Se queda")
         let plugin = await makePlugin()
+        plugin.setProgress(BookProgress(totalPages: 300, currentPage: 120), for: borrado.id)
+        plugin.setProgress(BookProgress(currentPage: 7), for: otro.id)
+        let registry = PluginRegistry()
         registry.register(plugin)
-        let viewModel = LibraryViewModel(storageProvider: MockStorageProvider(), registry: registry)
-        await viewModel.loadBooks()
-        let id = viewModel.books[0].id
-        let otro = viewModel.books[1].id
-        plugin.setProgress(BookProgress(totalPages: 300, currentPage: 120), for: id)
-        plugin.setProgress(BookProgress(currentPage: 7), for: otro)
+        let viewModel = await makeViewModel(
+            storage: SpyBookStorageProvider(booksToLoad: [borrado, otro]), registry: registry)
 
-        viewModel.removeBook(id: id)
+        viewModel.removeBook(id: borrado.id)
 
-        #expect(plugin.progress(for: id) == nil)
-        #expect(plugin.progress(for: otro) != nil)
+        #expect(plugin.progress(for: borrado.id) == nil)
+        #expect(plugin.progress(for: otro.id) != nil)
     }
 }
 #endif

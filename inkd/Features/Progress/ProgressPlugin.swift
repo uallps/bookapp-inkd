@@ -18,12 +18,21 @@ final class ProgressPlugin: DataPlugin, ViewPlugin {
     init(config: AppConfig,
          storage: (any PluginStorageProvider<BookProgress>)? = nil) {
         self.config = config
-        data = PluginData(storage: storage ?? JSONPluginStorage(filename: "progress.json"))
+        // Datos de ejemplo para los libros de muestra: se quedan si aún no hay fichero.
+        data = PluginData(
+            storage: storage ?? JSONPluginStorage(filename: "progress.json"),
+            sample: [
+                BookEntry(bookID: Book.sampleSolitudeID, value: BookProgress(totalPages: 471, currentPage: 471)),
+                BookEntry(bookID: Book.sampleWindID, value: BookProgress(totalPages: 880, currentPage: 312)),
+            ])
     }
 
     func load() async {
         await data.load()
     }
+
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    var lastSave: _Concurrency.Task<Void, Never>? { data.lastSave }
 
     /// El progreso de un libro, si tiene algo apuntado.
     func progress(for bookID: UUID) -> BookProgress? {
