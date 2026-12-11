@@ -87,7 +87,7 @@ struct StatisticsTests {
     }
 
     @Test func elPluginCalculaConLosLibrosQueRecibe() {
-        let plugin = StatisticsPlugin(config: AppConfig())
+        let plugin = StatisticsPlugin(config: makeTestConfig())
         let books = Book.samples
         let statistics = plugin.statistics(for: books)
 

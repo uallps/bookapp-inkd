@@ -11,9 +11,13 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+      - name: Pruebas del target inkdTests (producto base)
+        run: |
+          xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "inkd" "inkd Progreso" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Completo"; do
+          for scheme in "inkd" "inkd Progreso" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Favoritos" "inkd Completo"; do
             xcodebuild -project inkd.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -29,15 +33,19 @@ jobs:
       - name: Compilar los productos (base, cada característica y todas juntas)
         run: |
           swift build --product inkd
-          for traits in Progreso Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Completo; do
+          for traits in Progreso Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Completo; do
             swift build --product inkd --traits "$traits"
           done
       - name: Pruebas unitarias (núcleo y todas las características)
         run: |
           swift test
-          swift test --traits Completo
+          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos
       - name: Arrancar y probar la interfaz (producto base)
         run: bash .github/scripts/linux-ui.sh
+      - name: Arrancar y probar la interfaz (favoritos)
+        run: bash .github/scripts/linux-ui.sh Favoritos
+      - name: Arrancar y probar la interfaz (categorías y favoritos)
+        run: bash .github/scripts/linux-ui.sh Categorias,Favoritos
       - name: Arrancar y probar la interfaz (estadísticas)
         run: bash .github/scripts/linux-ui.sh Estadisticas
       - name: Arrancar y probar la interfaz (categorías y estadísticas)
@@ -73,10 +81,12 @@ jobs:
         run: |
           swift test
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          swift test --traits Completo
+          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Arrancar y probar la interfaz (producto base)
         run: ./.github/scripts/windows-ui.ps1
+      - name: Arrancar y probar la interfaz (favoritos)
+        run: ./.github/scripts/windows-ui-favoritos.ps1
       - name: Arrancar y probar la interfaz (producto completo)
         run: ./.github/scripts/windows-ui-completo.ps1
       - name: Arrancar y probar la interfaz (categorías)

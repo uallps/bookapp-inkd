@@ -31,6 +31,9 @@ final class ReadingDatesPlugin: DataPlugin, ViewPlugin {
         await data.load()
     }
 
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    var lastSave: _Concurrency.Task<Void, Never>? { data.lastSave }
+
     /// Las fechas de un libro (vacías si no tiene).
     func dates(for bookID: UUID) -> ReadingDates {
         data[bookID] ?? ReadingDates()

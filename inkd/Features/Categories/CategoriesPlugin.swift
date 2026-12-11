@@ -24,6 +24,9 @@ final class CategoriesPlugin: DataPlugin, ViewPlugin, LibraryFilterPlugin {
         await data.load()
     }
 
+    /// El último guardado lanzado, para que las pruebas puedan esperarlo.
+    var lastSave: _Concurrency.Task<Void, Never>? { data.lastSave }
+
     // MARK: - Datos
 
     /// La categoría de un libro para mostrar y comparar, o `nil` si no tiene.

@@ -46,3 +46,10 @@ struct SettingsView: View {
         )
     }
 }
+
+// SettingsView lee AppConfig del entorno: la app lo pone al arrancar; aquí, una
+// configuración de vista previa. Sin plugins registrados se ve como el producto base.
+#Preview {
+    SettingsView()
+        .environment(AppConfig.preview)
+}

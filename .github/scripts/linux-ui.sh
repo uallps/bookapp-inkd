@@ -16,7 +16,7 @@ swift build --product inkd "${TRAITS[@]}" || exit 1
 BIN="$(swift build --product inkd "${TRAITS[@]}" --show-bin-path)/inkd"
 
 # Empezar sin datos guardados: libros (JSON) y ajustes (UserDefaults).
-rm -f ~/Documents/{books,notes,categories,loans,reading-dates,abandoned}.json ~/.config/inkd.plist
+rm -f ~/Documents/{books,notes,categories,loans,reading-dates,abandoned,favorites}.json ~/.config/inkd.plist
 
 start() { "$BIN" > "$OUT/app.log" 2>&1 & APP=$!; sleep 5; }
 shot()  { import -window root "$OUT/$1.png"; echo "captura: $OUT/$1.png"; }
@@ -25,6 +25,53 @@ alive() { kill -0 $APP 2>/dev/null || { echo "La app se ha cerrado"; cat "$OUT/a
 
 # Barra lateral (Biblioteca / Ajustes) a la izquierda; el contenido, a la derecha.
 start; alive; shot 1-inicio
+
+# Favoritos: marcar desde la fila, filtrar, desmarcar con el filtro activo, conservar
+# el ajuste y ocultar la característica sin borrar los ids guardados.
+if [ "$VARIANT" = Favoritos ]; then
+    # El detalle aporta la sección y su interruptor.
+    click 370 458;  shot 2-detalle                     # El principito
+    click 282 241;  shot 3-detalle-marcado             # Favorito
+    click 45 27;    shot 4-lista-tras-detalle          # Volver
+
+    # Marcar desde la fila y filtrar.
+    click 355 355;  shot 5-desmarcado-desde-la-fila    # El nombre del viento: Favorito
+    click 282 236;  shot 6-solo-favoritos              # Solo favoritos
+    click 355 355;  shot 7-solo-el-principito          # El nombre del viento ya no es favorito
+    alive
+    kill $APP; sleep 1
+
+    # El principito sigue siendo favorito después de reiniciar.
+    start; alive; shot 8-tras-reiniciar
+    click 282 236;  shot 9-filtro-tras-reiniciar
+    click 355 355;  shot 10-sin-favoritos              # El principito: Favorito
+    alive
+
+    # Ajustes: ocultar la característica quita sus controles y vuelve a mostrar todo.
+    click 77 106;   shot 11-ajustes
+    click 283 114                                  # Mostrar favoritos
+    click 77 74;    shot 12-ocultos
+    alive
+    kill $APP; sleep 1
+
+    # El ajuste apagado se conserva; las marcas siguen guardadas para cuando se reactive.
+    start; alive; shot 13-tras-reiniciar-oculto
+    kill $APP
+    exit 0
+fi
+
+# Categorías + Favoritos: los dos filtros se aplican a la vez (intersección).
+if [ "$VARIANT" = "Categorias,Favoritos" ]; then
+    click 397 245;  click 390 367;  shot 2-filtrada-por-fantasia
+    click 274 324;  shot 3-fantasia-y-favoritos
+    alive
+    kill $APP; sleep 1
+
+    # Una selección de filtro no se guarda; las categorías y favoritos sí.
+    start; alive; shot 4-tras-reiniciar
+    kill $APP
+    exit 0
+fi
 
 # F5: con otros plugins la lista crece y la sección queda debajo del viewport:
 # se desplaza solo para capturarla entera. La rueda se aplica sobre la lista.

@@ -10,7 +10,7 @@ struct CategoriesTests {
 
     /// Un plugin con dos libros de «Novela» (uno escrito distinto), uno de «ensayo» y uno sin categoría.
     private func makePlugin() async -> CategoriesPlugin {
-        let plugin = CategoriesPlugin(config: AppConfig(), storage: MockPluginStorage())
+        let plugin = CategoriesPlugin(config: makeTestConfig(), storage: MockPluginStorage())
         await plugin.load()
         plugin.setCategory("Novela", for: libros[0].id)
         plugin.setCategory("ensayo", for: libros[1].id)
@@ -91,13 +91,30 @@ struct CategoriesTests {
 
     @Test func laCategoriaSeGuardaYSeVuelveALeer() async throws {
         let storage = MockPluginStorage<String>()
-        let plugin = CategoriesPlugin(config: AppConfig(), storage: storage)
+        let plugin = CategoriesPlugin(config: makeTestConfig(), storage: storage)
         await plugin.load()
         plugin.setCategory("Ciencia ficción", for: libros[0].id)
-        try await Task.sleep(nanoseconds: 200_000_000)
-        let otro = CategoriesPlugin(config: AppConfig(), storage: storage)
+        await plugin.lastSave?.value
+        let otro = CategoriesPlugin(config: makeTestConfig(), storage: storage)
         await otro.load()
         #expect(otro.categoryName(for: libros[0].id) == "Ciencia ficción")
+    }
+
+    // Prueba de integración: ViewModel + registro + plugin, juntos. Solo el almacenamiento es un espía.
+    @Test("Al borrar un libro en la biblioteca, el plugin borra su categoría")
+    func deletingBookDeletesItsCategory() async {
+        let libro = Book(title: "Con datos")
+        let plugin = CategoriesPlugin(config: makeTestConfig(), storage: MockPluginStorage())
+        await plugin.load()
+        plugin.setCategory("Novela", for: libro.id)
+        let registry = PluginRegistry()
+        registry.register(plugin)
+        let viewModel = await makeViewModel(
+            storage: SpyBookStorageProvider(booksToLoad: [libro]), registry: registry)
+
+        viewModel.removeBook(id: libro.id)
+
+        #expect(plugin.categoryName(for: libro.id) == nil)
     }
 }
 #endif

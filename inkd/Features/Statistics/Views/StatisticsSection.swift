@@ -15,4 +15,10 @@ struct StatisticsSection: View {
         }
     }
 }
+
+#Preview("Estadísticas") {
+    List {
+        StatisticsSection(statistics: LibraryStatistics(books: Book.samples))
+    }
+}
 #endif
