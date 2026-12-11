@@ -1,15 +1,15 @@
-# Prueba de interfaz en Windows del producto completo (traits Notas, Prestamos y FechasLectura):
-# arranca la app, prueba las tres características y guarda capturas y controles en shots/.
+# Prueba de interfaz en Windows del producto completo (traits Notas, Valoraciones, Prestamos, FechasLectura):
+# arranca la app, prueba las cuatro características y guarda capturas y controles en shots/.
 # Igual que windows-ui.ps1: los textos son controles Static; los botones de texto los dibuja
 # SwiftOpenUI con Direct2D (SwiftUID2DSurface, sin texto), así que se buscan por posición.
 . "$PSScriptRoot/ui.ps1"
-$traits = "Notas,Prestamos,FechasLectura"
+$traits = "Notas,Valoraciones,Prestamos,FechasLectura"
 swift build --product inkd --traits $traits | Out-Null
 $bin = swift build --product inkd --traits $traits --show-bin-path
 
 # Empezar sin libros guardados (¡en local borra tu biblioteca de Documentos!) ni ajustes
 # (UserDefaults en Windows: %LOCALAPPDATA%\inkd.exe.plist).
-foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned") {
+foreach ($f in "books", "notes", "reviews", "categories", "loans", "reading-dates", "abandoned") {
     Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
 }
 Remove-Item (Join-Path $env:LOCALAPPDATA "inkd.exe.plist") -ErrorAction SilentlyContinue
@@ -70,7 +70,7 @@ if ((Count-Like "Empezado el *") -ne 2) { throw "Al pasar a Leyendo no se ha apu
 # Detalle con las tres secciones.
 if (-not (Click-Text $w "El principito")) { throw "No está la fila El principito" }
 Snap $w "completo-3-detalle"
-foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas") {
+foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Valoración y reseña") {
     if ((Count-Text $t) -ne 1) { throw "El detalle no muestra la sección $t" }
 }
 if ((Count-Class "SysDateTimePick32") -ne 2) { throw "Deberían verse las fechas de inicio y de préstamo" }

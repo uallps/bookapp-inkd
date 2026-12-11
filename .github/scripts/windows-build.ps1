@@ -1,7 +1,7 @@
 # Compila todos los productos en Windows. Si uno falla, publica como aviso de la
 # ejecución qué producto era y las líneas útiles del error (también cuando es el
 # compilador el que se cierra), para verlo sin descargar el log completo.
-$productos = "Base", "Notas", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Completo"
+$productos = "Base", "Notas", "Valoraciones", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Completo"
 
 foreach ($producto in $productos) {
     Write-Host "=== $producto"

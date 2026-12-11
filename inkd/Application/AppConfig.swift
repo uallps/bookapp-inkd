@@ -13,6 +13,10 @@ final class AppConfig {
     var showNotes: Bool {
         didSet { store(showNotes, forKey: "showNotes") }
     }
+    /// F4: mostrar la puntuación y reseña personal en la lista y el detalle.
+    var showReviews: Bool {
+        didSet { store(showReviews, forKey: "showReviews") }
+    }
     /// F3: mostrar la categoría en la lista.
     var showCategories: Bool {
         didSet { store(showCategories, forKey: "showCategories") }
@@ -49,6 +53,7 @@ final class AppConfig {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
+        showReviews = defaults.object(forKey: "showReviews") as? Bool ?? true
         showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
         showStatistics = defaults.object(forKey: "showStatistics") as? Bool ?? true
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true

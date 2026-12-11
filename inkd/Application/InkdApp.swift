@@ -26,6 +26,9 @@ struct InkdApp: App {
 #if Notas
         PluginRegistry.shared.register(NotesPlugin(config: config))
 #endif
+#if Valoraciones
+        PluginRegistry.shared.register(ReviewsPlugin(config: config))
+#endif
 #if Abandonados
         PluginRegistry.shared.register(AbandonedPlugin(config: config))
 #endif
