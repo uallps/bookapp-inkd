@@ -17,7 +17,7 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "inkd" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Favoritos" "inkd Archivo" "inkd Completo"; do
+          for scheme in "inkd" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Favoritos" "inkd Archivados" "inkd Completo"; do
             xcodebuild -project inkd.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -33,13 +33,13 @@ jobs:
       - name: Compilar los productos (base, cada característica y todas juntas)
         run: |
           swift build --product inkd
-          for traits in Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivo Completo; do
+          for traits in Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Completo; do
             swift build --product inkd --traits "$traits"
           done
       - name: Pruebas unitarias (núcleo y todas las características)
         run: |
           swift test
-          swift test --traits Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivo
+          swift test --traits Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados
       - name: Arrancar y probar la interfaz (producto base)
         run: bash .github/scripts/linux-ui.sh
       - name: Arrancar y probar la interfaz (favoritos)
@@ -50,12 +50,12 @@ jobs:
         run: bash .github/scripts/linux-ui.sh Estadisticas
       - name: Arrancar y probar la interfaz (categorías y estadísticas)
         run: bash .github/scripts/linux-ui.sh Categorias,Estadisticas
-      - name: Arrancar y probar la interfaz (archivo)
-        run: bash .github/scripts/linux-ui.sh Archivo
-      - name: Arrancar y probar la interfaz (archivo, categorías y favoritos)
-        run: bash .github/scripts/linux-ui.sh Archivo,Categorias,Favoritos
-      - name: Arrancar y probar la interfaz (archivo, estadísticas y exportación)
-        run: bash .github/scripts/linux-ui.sh Archivo,Estadisticas,Exportar
+      - name: Arrancar y probar la interfaz (archivados)
+        run: bash .github/scripts/linux-ui.sh Archivados
+      - name: Arrancar y probar la interfaz (archivados, categorías y favoritos)
+        run: bash .github/scripts/linux-ui.sh Archivados,Categorias,Favoritos
+      - name: Arrancar y probar la interfaz (archivados, estadísticas y exportación)
+        run: bash .github/scripts/linux-ui.sh Archivados,Estadisticas,Exportar
       - name: Arrancar y probar la interfaz (producto completo)
         run: bash .github/scripts/linux-ui.sh Completo
       - uses: actions/upload-artifact@v4
@@ -87,14 +87,14 @@ jobs:
         run: |
           swift test
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          swift test --traits Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivo
+          swift test --traits Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Arrancar y probar la interfaz (producto base)
         run: ./.github/scripts/windows-ui.ps1
       - name: Arrancar y probar la interfaz (favoritos)
         run: ./.github/scripts/windows-ui-favoritos.ps1
-      - name: Arrancar y probar la interfaz (archivo)
-        run: ./.github/scripts/windows-ui-archivo.ps1
+      - name: Arrancar y probar la interfaz (archivados)
+        run: ./.github/scripts/windows-ui-archivados.ps1
       - name: Arrancar y probar la interfaz (producto completo)
         run: ./.github/scripts/windows-ui-completo.ps1
       - name: Arrancar y probar la interfaz (categorías)

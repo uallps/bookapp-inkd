@@ -1,4 +1,4 @@
-#if Archivo
+#if Archivados
 import SwiftUI
 
 /// Sección «Archivo» del detalle de un libro. Recibe el valor por `@Binding`, no el

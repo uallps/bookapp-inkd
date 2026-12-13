@@ -1,9 +1,9 @@
-# Prueba de interfaz en Windows del producto completo (traits Notas, Prestamos, FechasLectura y Archivo):
+# Prueba de interfaz en Windows del producto completo (traits Notas, Prestamos, FechasLectura y Archivados):
 # arranca la app, prueba las características y guarda capturas y controles en shots/.
 # Igual que windows-ui.ps1: los textos son controles Static; los botones de texto los dibuja
 # SwiftOpenUI con Direct2D (SwiftUID2DSurface, sin texto), así que se buscan por posición.
 . "$PSScriptRoot/ui.ps1"
-$traits = "Notas,Prestamos,FechasLectura,Archivo"
+$traits = "Notas,Prestamos,FechasLectura,Archivados"
 swift build --product inkd --traits $traits | Out-Null
 $bin = swift build --product inkd --traits $traits --show-bin-path
 
@@ -95,7 +95,7 @@ $detailReady = Wait-Until -TimeoutSeconds 15 -Condition {
     $controls = @(Get-Controls $w)
     $hasBack = @($controls | Where-Object { $_.Text -eq "← Back" }).Count -eq 1
     $hasSections = $true
-    foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivo") {
+    foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivados") {
         if (@($controls | Where-Object { $_.Text -eq $t }).Count -ne 1) {
             $hasSections = $false
         }
@@ -110,7 +110,7 @@ if (-not $detailReady) {
     throw "El detalle no terminó de dibujarse: faltan Back, secciones o tamaño de contenido"
 }
 Snap $w "completo-3-detalle"
-foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivo") {
+foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivados") {
     if ((Count-Text $t) -ne 1) { throw "El detalle no muestra la sección $t" }
 }
 if ((Count-Class "SysDateTimePick32") -ne 2) { throw "Deberían verse las fechas de inicio y de préstamo" }

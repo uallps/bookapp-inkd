@@ -42,7 +42,7 @@ final class AppConfig {
     var showFavorites: Bool {
         didSet { store(showFavorites, forKey: "showFavorites") }
     }
-    /// Opcional: ocultar los libros archivados y mostrar la sección Archivo.
+    /// Opcional: ocultar los libros archivados y mostrar el acceso a la pantalla Archivados.
     var showArchive: Bool {
         didSet { store(showArchive, forKey: "showArchive") }
     }

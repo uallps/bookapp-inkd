@@ -35,7 +35,7 @@ struct InkdApp: App {
 #if Favoritos
         PluginRegistry.shared.register(FavoritesPlugin(config: config))
 #endif
-#if Archivo
+#if Archivados
         PluginRegistry.shared.register(ArchivePlugin(config: config))
 #endif
         _config = State(wrappedValue: config)

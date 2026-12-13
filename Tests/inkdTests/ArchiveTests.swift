@@ -1,11 +1,11 @@
-#if Archivo
+#if Archivados
 import Foundation
 import Testing
 @testable import inkd
 
-/// Archivo: archivado independiente del estado de lectura, filtro de la biblioteca,
+/// Archivados: archivado independiente del estado de lectura, filtro de la biblioteca,
 /// consulta de archivados, persistencia y avisos del registro.
-/// Solo se compila con el trait `Archivo`.
+/// Solo se compila con el trait `Archivados`.
 struct ArchiveTests {
     private let libros = ["A", "B", "C", "D"].map { Book(title: $0) }
 

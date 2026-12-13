@@ -1,13 +1,13 @@
-#if Archivo
+#if Archivados
 import SwiftUI
 import Observation
 
-/// Característica opcional Archivo: guarda en `archive.json` qué libros están archivados.
+/// Característica opcional Archivados: guarda en `archive.json` qué libros están archivados.
 /// Archivar solo los oculta de la biblioteca principal: ni se borran ni cambia su estado
-/// de lectura. Aporta la acción al detalle, la sección de consulta y su ajuste.
+/// de lectura. Aporta la acción al detalle, el acceso a su pantalla y su ajuste.
 @Observable
 final class ArchivePlugin: DataPlugin, ViewPlugin, LibraryFilterPlugin {
-    let name = "Archivo"
+    let name = "Archivados"
 
     @ObservationIgnored private let config: AppConfig
     private let data: PluginData<Bool>
@@ -72,7 +72,7 @@ final class ArchivePlugin: DataPlugin, ViewPlugin, LibraryFilterPlugin {
     }
 
     func settingsView() -> some View {
-        Toggle("Mostrar archivo", isOn: Binding(
+        Toggle("Mostrar archivados", isOn: Binding(
             get: { self.config.showArchive },
             set: { self.config.showArchive = $0 }
         ))
@@ -81,9 +81,15 @@ final class ArchivePlugin: DataPlugin, ViewPlugin, LibraryFilterPlugin {
     // MARK: - LibraryFilterPlugin
 
     func libraryFilterView(for books: [Book]) -> some View {
-        ArchivedBooksSection(
-            books: archivedBooks(in: books),
-            unarchive: { self.unarchive(for: $0) })
+        Section {
+            NavigationLink("Archivados") {
+                ArchivedBooksView(
+                    // Se consulta al abrir y al cambiar los datos: así desarchivar
+                    // actualiza la pantalla sin depender de una copia congelada.
+                    books: { self.archivedBooks(in: books) },
+                    unarchive: { self.unarchive(for: $0) })
+            }
+        }
     }
 
     func filter(_ books: [Book]) -> [Book] {
