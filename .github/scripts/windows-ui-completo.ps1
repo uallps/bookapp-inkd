@@ -1,15 +1,15 @@
-# Prueba de interfaz en Windows del producto completo (traits Notas, Prestamos y FechasLectura):
-# arranca la app, prueba las tres características y guarda capturas y controles en shots/.
+# Prueba de interfaz en Windows del producto completo (traits Notas, Prestamos, FechasLectura y Archivo):
+# arranca la app, prueba las características y guarda capturas y controles en shots/.
 # Igual que windows-ui.ps1: los textos son controles Static; los botones de texto los dibuja
 # SwiftOpenUI con Direct2D (SwiftUID2DSurface, sin texto), así que se buscan por posición.
 . "$PSScriptRoot/ui.ps1"
-$traits = "Notas,Prestamos,FechasLectura"
+$traits = "Notas,Prestamos,FechasLectura,Archivo"
 swift build --product inkd --traits $traits | Out-Null
 $bin = swift build --product inkd --traits $traits --show-bin-path
 
 # Empezar sin libros guardados (¡en local borra tu biblioteca de Documentos!) ni ajustes
 # (UserDefaults en Windows: %LOCALAPPDATA%\inkd.exe.plist).
-foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned", "favorites") {
+foreach ($f in "books", "notes", "categories", "loans", "reading-dates", "abandoned", "favorites", "archive") {
     Remove-Item (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "$f.json") -ErrorAction SilentlyContinue
 }
 Remove-Item (Join-Path $env:LOCALAPPDATA "inkd.exe.plist") -ErrorAction SilentlyContinue
