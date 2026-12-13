@@ -34,6 +34,21 @@ function Click-ButtonBelow($c) {
     Click-At ($b.X + [int]($b.W / 2)) ($b.Y + [int]($b.H / 2))
 }
 
+# El NavigationLink «Archivados» se dibuja como SwiftUID2DSurface, sin texto de
+# ventana. En la biblioteca es la única superficie ancha: «Añadir libro» es estrecha.
+function Get-ArchivadosButton {
+    Get-Controls $w | Where-Object {
+        $_.Class -eq "SwiftUID2DSurface" -and $_.W -gt 300 -and $_.H -lt 120
+    } | Sort-Object Y | Select-Object -First 1
+}
+
+function Click-ArchivadosButton {
+    $b = Get-ArchivadosButton
+    if (-not $b) { return $false }
+    Click-At ($b.X + [int]($b.W / 2)) ($b.Y + [int]($b.H / 2))
+    return $true
+}
+
 # Botón de acción a la derecha de un título (Desarchivar).
 function Click-RightAction([string]$title) {
     $c = Get-Controls $w | Where-Object { $_.Text -eq $title } | Sort-Object Y | Select-Object -First 1
@@ -50,12 +65,12 @@ $app = Start-App "$bin\inkd.exe" "archivados"
 if ($app.HasExited) { throw "La app se ha cerrado al arrancar" }
 $w = Get-AppWindow $app.Id
 Snap $w "archivados-1-inicio"
-if ((Count-Text "Archivados") -ne 1) { throw "No se ve el botón Archivados" }
+if (-not (Get-ArchivadosButton)) { throw "No se ve el botón Archivados" }
 if ((Count-Text "No hay libros archivados.") -ne 0) { throw "La lista archivada no debe estar incrustada en Mis libros" }
 if ((Count-Text "El principito") -ne 1) { throw "El principito debería estar en Mis libros" }
 
 # El botón abre una pantalla independiente; vacía al principio.
-if (-not (Click-Text $w "Archivados")) { throw "No se puede abrir la pantalla Archivados" }
+if (-not (Click-ArchivadosButton)) { throw "No se puede abrir la pantalla Archivados" }
 Snap $w "archivados-2-pantalla-vacia"
 if ((Count-Text "No hay libros archivados.") -ne 1) { throw "La pantalla Archivados debería estar vacía" }
 if ((Count-Text "El principito") -ne 0) { throw "La pantalla vacía no debe mostrar libros" }
@@ -80,7 +95,7 @@ if ((Count-Text "Cien años de soledad") -ne 1) { throw "Falta un libro no archi
 if ((Count-Text "El nombre del viento") -ne 1) { throw "Falta un libro no archivado" }
 
 # La pantalla propia muestra el libro archivado.
-if (-not (Click-Text $w "Archivados")) { throw "No se puede abrir la pantalla Archivados" }
+if (-not (Click-ArchivadosButton)) { throw "No se puede abrir la pantalla Archivados" }
 Snap $w "archivados-7-pantalla-con-libro"
 if ((Count-Text "El principito") -ne 1) { throw "El libro archivado no aparece en su pantalla" }
 if ((Count-Text "Por leer") -ne 1) { throw "El libro archivado conserva su estado de lectura" }
@@ -93,7 +108,7 @@ if ($app.HasExited) { throw "La app se ha cerrado al volver a abrirla" }
 $w = Get-AppWindow $app.Id
 Snap $w "archivados-8-tras-reiniciar"
 if ((Count-Text "El principito") -ne 0) { throw "El archivado reaparece en Mis libros al reiniciar" }
-if (-not (Click-Text $w "Archivados")) { throw "No se puede abrir Archivados tras reiniciar" }
+if (-not (Click-ArchivadosButton)) { throw "No se puede abrir Archivados tras reiniciar" }
 Snap $w "archivados-9-archivado-tras-reiniciar"
 if ((Count-Text "El principito") -ne 1) { throw "No se conserva el libro archivado" }
 if ((Count-Text "Por leer") -ne 1) { throw "El archivado no conserva su estado de lectura" }
@@ -106,7 +121,7 @@ if ((Count-Text "Mostrar archivados") -ne 1) { throw "No está el ajuste de Arch
 if (-not (Click-Text $w "Mostrar archivados")) { throw "No se puede desactivar Archivados" }
 if (-not (Click-Sidebar "Biblioteca")) { throw "No está Biblioteca en la barra lateral" }
 Snap $w "archivados-11-desactivado"
-if ((Count-Text "Archivados") -ne 0) { throw "El botón sigue visible con Archivados apagado" }
+if (Get-ArchivadosButton) { throw "El botón sigue visible con Archivados apagado" }
 if ((Count-Text "El principito") -ne 1) { throw "El libro archivado debería volver a Mis libros" }
 
 # El ajuste se conserva y, al reactivarlo, la marca guardada vuelve a ocultarlo.
@@ -114,17 +129,17 @@ Stop-Process -Id $app.Id -Force; Start-Sleep -Seconds 2
 $app = Start-App "$bin\inkd.exe" "archivados3"
 if ($app.HasExited) { throw "La app se ha cerrado al volver a abrirla" }
 $w = Get-AppWindow $app.Id
-if ((Count-Text "Archivados") -ne 0) { throw "No se conserva el ajuste de Archivados" }
+if (Get-ArchivadosButton) { throw "No se conserva el ajuste de Archivados" }
 if ((Count-Text "El principito") -ne 1) { throw "El ajuste apagado debe mostrar todos los libros" }
 if (-not (Click-Sidebar "Ajustes")) { throw "No está Ajustes en la barra lateral" }
 if (-not (Click-Text $w "Mostrar archivados")) { throw "No se puede volver a activar Archivados" }
 if (-not (Click-Sidebar "Biblioteca")) { throw "No está Biblioteca en la barra lateral" }
 Snap $w "archivados-12-reactivado"
-if ((Count-Text "Archivados") -ne 1) { throw "No vuelve el botón Archivados" }
+if (-not (Get-ArchivadosButton)) { throw "No vuelve el botón Archivados" }
 if ((Count-Text "El principito") -ne 0) { throw "No se conserva la marca al reactivar" }
 
 # Desarchivar actualiza la pantalla al momento y devuelve el libro a Mis libros.
-if (-not (Click-Text $w "Archivados")) { throw "No se puede abrir Archivados" }
+if (-not (Click-ArchivadosButton)) { throw "No se puede abrir Archivados" }
 Snap $w "archivados-13-pantalla-antes-de-desarchivar"
 Click-RightAction "El principito"
 Snap $w "archivados-14-desarchivado-inmediato"
