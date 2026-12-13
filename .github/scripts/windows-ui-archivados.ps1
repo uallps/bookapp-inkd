@@ -89,7 +89,10 @@ function Click-RightAction([string]$title) {
         [math]::Abs(($_.Y + $_.H / 2) - ($c.Y + $c.H / 2)) -lt 30
     } | Sort-Object X -Descending | Select-Object -First 1
     if (-not $b) { throw "No hay acción a la derecha de '$title'" }
-    Click-At ($b.X + [int]($b.W / 2)) ($b.Y + [int]($b.H / 2))
+    # En pantallas Win32 estrechas, el botón puede sobresalir del contenedor y quedar
+    # recortado por la derecha. Pulsar a un cuarto de su ancho evita que el centro
+    # calculado caiga fuera de la parte visible.
+    Click-At ($b.X + [int]($b.W / 4)) ($b.Y + [int]($b.H / 2))
 }
 
 $app = Start-App "$bin\inkd.exe" "archivados"
