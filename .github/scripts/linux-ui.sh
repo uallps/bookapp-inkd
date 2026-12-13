@@ -15,8 +15,18 @@ TRAITS=()
 swift build --product inkd "${TRAITS[@]}" || exit 1
 BIN="$(swift build --product inkd "${TRAITS[@]}" --show-bin-path)/inkd"
 
+# Carpeta de datos JSON que usa Foundation. En el contenedor de GitHub Actions HOME
+# es /github/home, pero Documentos se resuelve desde el usuario real del sistema.
+APP_HOME="$(getent passwd "$(id -u)" | cut -d: -f6)"
+[ -n "$APP_HOME" ] || APP_HOME="$HOME"
+APP_DOCUMENTS="$APP_HOME/Documents"
+# UserDefaults, en cambio, sí sigue HOME en Linux.
+APP_PREFERENCES="$HOME/.config/inkd.plist"
+echo "Datos de la app: $APP_DOCUMENTS"
+echo "Ajustes de la app: $APP_PREFERENCES"
+
 # Empezar sin datos guardados: libros (JSON) y ajustes (UserDefaults).
-rm -f ~/Documents/{books,notes,categories,loans,reading-dates,abandoned,favorites,archive}.json ~/.config/inkd.plist
+rm -f "$APP_DOCUMENTS"/{books,notes,categories,loans,reading-dates,abandoned,favorites,archive}.json "$APP_PREFERENCES"
 
 start() { "$BIN" > "$OUT/app.log" 2>&1 & APP=$!; sleep 5; }
 shot()  { import -window root "$OUT/$1.png"; echo "captura: $OUT/$1.png"; }
@@ -84,8 +94,8 @@ if [ "$VARIANT" = Archivo ]; then
     start; alive; shot 8-tras-reiniciar-desactivado
     click 77 106;   click 285 115                  # Volver a activar Archivo
     click 77 74;    shot 9-reactivado
-    if [ ! -f ~/Documents/archive.json ]; then
-        echo "No se ha conservado archive.json al desactivar Archivo"
+    if [ ! -f "$APP_DOCUMENTS/archive.json" ]; then
+        echo "No se ha conservado $APP_DOCUMENTS/archive.json al desactivar Archivo"
         kill $APP
         exit 1
     fi
@@ -100,14 +110,14 @@ if [ "$VARIANT" = Archivo ]; then
     click 370 397;  click 333 260                  # Volver a archivar El principito
     sleep 1
     kill $APP; sleep 1
-    SUM_BEFORE=$(sha256sum ~/Documents/archive.json | cut -d' ' -f1)
+    SUM_BEFORE=$(sha256sum "$APP_DOCUMENTS/archive.json" | cut -d' ' -f1)
     swift build --product inkd > "$OUT/build-sin-plugin.log" 2>&1 || exit 1
     BASE_BIN="$(swift build --product inkd --show-bin-path)/inkd"
     "$BASE_BIN" > "$OUT/app-sin-plugin.log" 2>&1 & APP=$!
     sleep 5
     alive
     import -window root "$OUT/11-sin-plugin-todos.png"
-    SUM_AFTER=$(sha256sum ~/Documents/archive.json | cut -d' ' -f1)
+    SUM_AFTER=$(sha256sum "$APP_DOCUMENTS/archive.json" | cut -d' ' -f1)
     if [ "$SUM_BEFORE" != "$SUM_AFTER" ]; then
         echo "archive.json ha cambiado al ejecutar el producto base"
         kill $APP
