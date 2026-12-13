@@ -34,9 +34,10 @@ let package = Package(
         .trait(name: "Abandonados", description: "Original: libros dejados a medias, con página y motivo"),
         .trait(name: "Exportar", description: "Original: exportar la biblioteca a CSV o Markdown"),
         .trait(name: "Favoritos", description: "Opcional: marcar libros como favoritos y filtrarlos"),
+        .trait(name: "Archivados", description: "Opcional: archivar libros para ocultarlos de la biblioteca principal"),
         // Un producto es una selección de características.
         .trait(name: "Completo", description: "Producto completo (Premium): todas las características",
-               enabledTraits: ["Notas", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Favoritos"]),
+               enabledTraits: ["Notas", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Favoritos", "Archivados"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),
