@@ -95,7 +95,7 @@ $detailReady = Wait-Until -TimeoutSeconds 15 -Condition {
     $controls = @(Get-Controls $w)
     $hasBack = @($controls | Where-Object { $_.Text -eq "← Back" }).Count -eq 1
     $hasSections = $true
-    foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivados") {
+    foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivar") {
         if (@($controls | Where-Object { $_.Text -eq $t }).Count -ne 1) {
             $hasSections = $false
         }
@@ -110,7 +110,7 @@ if (-not $detailReady) {
     throw "El detalle no terminó de dibujarse: faltan Back, secciones o tamaño de contenido"
 }
 Snap $w "completo-3-detalle"
-foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivados") {
+foreach ($t in "Fechas de lectura", "Préstamo", "Notas y citas", "Archivar") {
     if ((Count-Text $t) -ne 1) { throw "El detalle no muestra la sección $t" }
 }
 if ((Count-Class "SysDateTimePick32") -ne 2) { throw "Deberían verse las fechas de inicio y de préstamo" }

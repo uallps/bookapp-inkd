@@ -1,13 +1,13 @@
 #if Archivados
 import SwiftUI
 
-/// Sección «Archivo» del detalle de un libro. Recibe el valor por `@Binding`, no el
+/// Sección «Archivar» del detalle de un libro. Recibe el valor por `@Binding`, no el
 /// plugin, y no tiene estado propio.
 struct ArchiveSection: View {
     @Binding var isArchived: Bool
 
     var body: some View {
-        Section(header: Text("Archivo")) {
+        Section(header: Text("Archivar")) {
             if isArchived {
                 Text("Este libro está archivado y no aparece en la biblioteca principal.")
                     .inkdCaption()
