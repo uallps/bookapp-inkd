@@ -46,6 +46,10 @@ final class AppConfig {
     var showFavorites: Bool {
         didSet { store(showFavorites, forKey: "showFavorites") }
     }
+    /// Opcional: ocultar los libros archivados y mostrar el acceso a la pantalla Archivados.
+    var showArchive: Bool {
+        didSet { store(showArchive, forKey: "showArchive") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -67,6 +71,7 @@ final class AppConfig {
         showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
         showExport = defaults.object(forKey: "showExport") as? Bool ?? true
         showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
+        showArchive = defaults.object(forKey: "showArchive") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

@@ -32,6 +32,7 @@ final class AppConfigTests {
         #expect(config.showAbandoned)
         #expect(config.showExport)
         #expect(config.showFavorites)
+        #expect(config.showArchive)
         #expect(config.storageType == .json)
     }
 
@@ -41,6 +42,7 @@ final class AppConfigTests {
         config.showNotes = false
         config.showAbandoned = false
         config.showFavorites = false
+        config.showArchive = false
 
         // Una configuración nueva sobre los mismos ajustes: como al reiniciar.
         let reopened = AppConfig(defaults: defaults)
@@ -48,6 +50,7 @@ final class AppConfigTests {
         #expect(reopened.showNotes == false)
         #expect(reopened.showAbandoned == false)
         #expect(reopened.showFavorites == false)
+        #expect(reopened.showArchive == false)
         #expect(reopened.showLoans)
     }
 
