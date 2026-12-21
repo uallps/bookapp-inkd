@@ -31,6 +31,7 @@ Un producto es una selección de características, y cada característica es un 
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
 | Favoritos | Marcar libros como favoritos y filtrarlos (**opcional, no CORE**) | scheme `inkd Favoritos` | `swift run --traits Favoritos inkd` |
 | Archivados | Archivar libros para ocultarlos de la biblioteca (**opcional**) | scheme `inkd Archivados` | `swift run --traits Archivados inkd` |
+| ObjetivoAnual | Objetivo anual: meta de libros leídos este año | scheme `inkd ObjetivoAnual` | `swift run --traits ObjetivoAnual inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
 Pendientes de implementar: F4 y el resto de características originales.
@@ -71,6 +72,12 @@ se muestran todos los libros, pero las marcas se conservan para cuando se reacti
 Estadísticas y Exportar siguen trabajando con la biblioteca completa: archivar solo cambia
 lo que aparece en la lista principal.
 
+**Objetivo anual** es una original independiente: muestra debajo de la lista cuántos libros
+se han terminado este año frente a la meta («Objetivo 2026: 7 de 20 · 35 %»). Guarda en
+`reading-goal.json` la fecha en que cada libro pasa a «Leído» (y la quita si vuelve atrás o
+se borra); la meta (12 por defecto) se cambia en Ajustes. Los libros terminados antes de
+activar la característica no tienen fecha, así que no cuentan.
+
 ### Cómo añadir una característica
 
 1. Crear `inkd/Features/<Nombre>/` con su plugin (usa `PluginData` para guardar sus datos),
@@ -99,8 +106,8 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 
 Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `progress.json`,
 `categories.json`,
-`notes.json`, `loans.json`, `reading-dates.json`, `abandoned.json`, `favorites.json` y
-`archive.json`. Los datos de características que hubiera dentro de un `books.json` anterior
+`notes.json`, `loans.json`, `reading-dates.json`, `abandoned.json`, `favorites.json`,
+`archive.json` y `reading-goal.json`. Los datos de características que hubiera dentro de un `books.json` anterior
 a los plugins ya no se leen.
 
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
@@ -114,7 +121,7 @@ las de cada característica están dentro de su `#if` y solo existen en los prod
 | Dónde | Cómo |
 |---|---|
 | Xcode | `Cmd+U` con el scheme `inkd` (producto base, target `inkdTests`) |
-| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Progreso Notas Categorias Prestamos FechasLectura Abandonados Exportar Favoritos Archivados"` |
+| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Progreso Notas Categorias Prestamos FechasLectura Abandonados Exportar Favoritos Archivados ObjetivoAnual"` |
 | Linux y Windows | `swift test` (base) o `swift test --traits Completo` |
 
 Qué se prueba, sin disco ni interfaz (los dobles están en `TestDoubles.swift`):

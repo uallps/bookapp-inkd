@@ -17,7 +17,7 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Compilar los productos del proyecto de Xcode
         run: |
-          for scheme in "inkd" "inkd Progreso" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Favoritos" "inkd Archivados" "inkd Completo"; do
+          for scheme in "inkd" "inkd Progreso" "inkd Notas" "inkd Categorias" "inkd Estadisticas" "inkd Prestamos" "inkd FechasLectura" "inkd Abandonados" "inkd Exportar" "inkd Favoritos" "inkd Archivados" "inkd ObjetivoAnual" "inkd Completo"; do
             xcodebuild -project inkd.xcodeproj -scheme "$scheme" -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO
           done
 
@@ -33,13 +33,13 @@ jobs:
       - name: Compilar los productos (base, cada característica y todas juntas)
         run: |
           swift build --product inkd
-          for traits in Progreso Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Completo; do
+          for traits in Progreso Notas Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados ObjetivoAnual Completo; do
             swift build --product inkd --traits "$traits"
           done
       - name: Pruebas unitarias (núcleo y todas las características)
         run: |
           swift test
-          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados
+          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados,ObjetivoAnual
       - name: Arrancar y probar la interfaz (producto base)
         run: bash .github/scripts/linux-ui.sh
       - name: Arrancar y probar la interfaz (favoritos)
@@ -87,7 +87,7 @@ jobs:
         run: |
           swift test
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados
+          swift test --traits Progreso,Notas,Categorias,Prestamos,FechasLectura,Abandonados,Exportar,Estadisticas,Favoritos,Archivados,ObjetivoAnual
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Arrancar y probar la interfaz (producto base)
         run: ./.github/scripts/windows-ui.ps1
