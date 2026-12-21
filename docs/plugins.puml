@@ -63,6 +63,7 @@ class AbandonedPlugin
 class ExportPlugin
 class FavoritesPlugin
 class ArchivePlugin
+class ReadingGoalPlugin
 
 LibraryViewModel ..> PluginRegistry : avisa
 LibraryView ..> PluginRegistry
@@ -98,6 +99,8 @@ DataPlugin <|.. AbandonedPlugin
 ViewPlugin <|.. AbandonedPlugin
 LibraryActionPlugin <|.. ExportPlugin
 LibraryActionPlugin <|.. StatisticsPlugin
+DataPlugin <|.. ReadingGoalPlugin
+LibraryActionPlugin <|.. ReadingGoalPlugin
 AbandonedPlugin *-- PluginData
 
 ProgressPlugin *-- PluginData
@@ -107,6 +110,7 @@ ArchivePlugin *-- PluginData
 NotesPlugin *-- PluginData
 LoansPlugin *-- PluginData
 ReadingDatesPlugin *-- PluginData
+ReadingGoalPlugin *-- PluginData
 PluginData --> PluginStorageProvider
 PluginStorageProvider <|.. JSONPluginStorage
 PluginStorageProvider <|.. MockPluginStorage
