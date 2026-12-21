@@ -26,6 +26,7 @@ let package = Package(
     // En Xcode, el mismo papel lo cumple un target por producto («inkd Notas»…).
     // El producto completo: swift run --traits Completo inkd
     traits: [
+        .trait(name: "Progreso", description: "F1: total de páginas, página actual y porcentaje leído"),
         .trait(name: "Notas", description: "F2: notas y citas personales de cada libro"),
         .trait(name: "Categorias", description: "F3: categoría de cada libro y filtro de la biblioteca"),
         .trait(name: "Estadisticas", description: "F5: total de libros y recuento por estado de lectura"),
@@ -37,7 +38,7 @@ let package = Package(
         .trait(name: "Archivados", description: "Opcional: archivar libros para ocultarlos de la biblioteca principal"),
         // Un producto es una selección de características.
         .trait(name: "Completo", description: "Producto completo (Premium): todas las características",
-               enabledTraits: ["Notas", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Favoritos", "Archivados"]),
+               enabledTraits: ["Progreso", "Notas", "Categorias", "Estadisticas", "Prestamos", "FechasLectura", "Abandonados", "Exportar", "Favoritos", "Archivados"]),
     ],
     dependencies: [
         .package(url: "https://github.com/uallps/SwiftOpenUI.git", branch: "uallps"),

@@ -11,6 +11,9 @@ struct InkdApp: App {
     /// características (el base, ninguno); el orden es el de sus vistas en pantalla.
     init() {
         let config = AppConfig()
+#if Progreso
+        PluginRegistry.shared.register(ProgressPlugin(config: config))
+#endif
 #if Categorias
         PluginRegistry.shared.register(CategoriesPlugin(config: config))
 #endif

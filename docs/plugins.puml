@@ -53,6 +53,7 @@ interface "PluginStorageProvider<Value>" as PluginStorageProvider
 class "JSONPluginStorage<Value>" as JSONPluginStorage
 class "MockPluginStorage<Value>" as MockPluginStorage
 
+class ProgressPlugin
 class CategoriesPlugin
 class StatisticsPlugin
 class NotesPlugin
@@ -74,6 +75,8 @@ FeaturePlugin <|-- DataPlugin
 FeaturePlugin <|-- ViewPlugin
 FeaturePlugin <|-- LibraryFilterPlugin
 
+DataPlugin <|.. ProgressPlugin
+ViewPlugin <|.. ProgressPlugin
 DataPlugin <|.. CategoriesPlugin
 ViewPlugin <|.. CategoriesPlugin
 LibraryFilterPlugin <|.. CategoriesPlugin
@@ -97,6 +100,7 @@ LibraryActionPlugin <|.. ExportPlugin
 LibraryActionPlugin <|.. StatisticsPlugin
 AbandonedPlugin *-- PluginData
 
+ProgressPlugin *-- PluginData
 CategoriesPlugin *-- PluginData
 FavoritesPlugin *-- PluginData
 ArchivePlugin *-- PluginData
