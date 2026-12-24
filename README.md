@@ -21,6 +21,7 @@ Un producto es una selección de características, y cada característica es un 
 | Producto | Características | Xcode (Mac) | Linux y Windows |
 |---|---|---|---|
 | Base | Solo el núcleo | scheme `inkd` | `swift run inkd` |
+| Progreso | Progreso de lectura: páginas y porcentaje (F1) | scheme `inkd Progreso` | `swift run --traits Progreso inkd` |
 | Notas | Notas y citas (F2) | scheme `inkd Notas` | `swift run --traits Notas inkd` |
 | Categorias | Categorías (F3) | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
 | Valoraciones | Valoraciones y reseñas (F4) | scheme `inkd Valoraciones` | `swift run --traits Valoraciones inkd` |
@@ -29,9 +30,11 @@ Un producto es una selección de características, y cada característica es un 
 | FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
 | Abandonados | Libros abandonados, con página y motivo | scheme `inkd Abandonados` | `swift run --traits Abandonados inkd` |
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
+| Favoritos | Marcar libros como favoritos y filtrarlos (**opcional, no CORE**) | scheme `inkd Favoritos` | `swift run --traits Favoritos inkd` |
+| Archivados | Archivar libros para ocultarlos de la biblioteca (**opcional**) | scheme `inkd Archivados` | `swift run --traits Archivados inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
-Pendientes de implementar: F1 y el resto de características originales.
+Pendientes de implementar: F5 y el resto de características originales.
 
 ## Arquitectura: plugins (sesiones 7 y 8)
 
@@ -53,6 +56,21 @@ inkd/
 | `LibraryActionPlugin` | Acciones o resúmenes sobre la biblioteca entera, debajo de la lista |
 
 El diagrama de clases está en [docs/plugins.puml](docs/plugins.puml).
+
+**Favoritos** es una característica opcional, no CORE: no cambia `Book`. Su plugin guarda
+en `favorites.json` solo los ids marcados, muestra una estrella en la fila y un interruptor
+en el detalle, y aporta el filtro «Solo favoritos» a la biblioteca. Al desactivarlo en
+Ajustes se ocultan sus controles y deja de filtrar, pero las marcas se conservan.
+
+**Archivados** también es opcional e independiente: guarda en `archive.json` solo los ids
+archivados. El detalle permite archivar y desarchivar; la biblioteca oculta los archivados
+y muestra un botón «Archivados» que abre una pantalla propia para consultarlos y
+devolverlos a la lista principal. No se modifica `Book`, no se pierde información y el
+estado de lectura o el abandono no cambian. Sin el trait
+`Archivados`, todos los libros se ven y `archive.json` no se toca. Al desactivarlo en Ajustes
+se muestran todos los libros, pero las marcas se conservan para cuando se reactive.
+Estadísticas y Exportar siguen trabajando con la biblioteca completa: archivar solo cambia
+lo que aparece en la lista principal.
 
 ### Cómo añadir una característica
 
@@ -80,9 +98,11 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 | JSON | `books.json` en la carpeta Documentos | Por defecto, en los tres sistemas |
 | SwiftData | `inkd.store` en Application Support | Ajustes → Almacenamiento (solo macOS e iOS) |
 
-Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `categories.json`,
-`notes.json`, `reviews.json`, `loans.json`, `reading-dates.json` y `abandoned.json`. Los datos de características que hubiera
-dentro de un `books.json` anterior a los plugins ya no se leen.
+Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `progress.json`,
+`categories.json`,
+`notes.json`, `reviews.json`, `loans.json`, `reading-dates.json`, `abandoned.json`, `favorites.json` y
+`archive.json`. Los datos de características que hubiera dentro de un `books.json` anterior
+a los plugins ya no se leen.
 
 SwiftData solo existe en los sistemas de Apple: su código está dentro de `#if canImport(SwiftData)`,
 así que en Linux y Windows no se compila y la app guarda siempre en JSON.
@@ -95,7 +115,7 @@ las de cada característica están dentro de su `#if` y solo existen en los prod
 | Dónde | Cómo |
 |---|---|
 | Xcode | `Cmd+U` con el scheme `inkd` (producto base, target `inkdTests`) |
-| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Notas Valoraciones Categorias Prestamos FechasLectura Abandonados Exportar"` |
+| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Progreso Notas Valoraciones Categorias Prestamos FechasLectura Abandonados Exportar Favoritos Archivados"` |
 | Linux y Windows | `swift test` (base) o `swift test --traits Completo` |
 
 Qué se prueba, sin disco ni interfaz (los dobles están en `TestDoubles.swift`):

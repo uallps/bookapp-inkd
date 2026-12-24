@@ -9,6 +9,10 @@ import Observation
 /// plugin de cada característica, que además aporta su interruptor a Ajustes.
 @Observable
 final class AppConfig {
+    /// F1: mostrar el progreso de lectura en la lista y la sección «Progreso» en el detalle.
+    var showProgress: Bool {
+        didSet { store(showProgress, forKey: "showProgress") }
+    }
     /// F2: mostrar el resumen de notas y citas en la lista.
     var showNotes: Bool {
         didSet { store(showNotes, forKey: "showNotes") }
@@ -42,6 +46,14 @@ final class AppConfig {
     var showExport: Bool {
         didSet { store(showExport, forKey: "showExport") }
     }
+    /// Opcional: mostrar el marcado y el filtro de favoritos.
+    var showFavorites: Bool {
+        didSet { store(showFavorites, forKey: "showFavorites") }
+    }
+    /// Opcional: ocultar los libros archivados y mostrar el acceso a la pantalla Archivados.
+    var showArchive: Bool {
+        didSet { store(showArchive, forKey: "showArchive") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -52,6 +64,9 @@ final class AppConfig {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        // F1 empieza desactivada: la sesión 4 pide declarar los flags comunes apagados.
+        // Se enciende en Ajustes y la elección se conserva en UserDefaults.
+        showProgress = defaults.object(forKey: "showProgress") as? Bool ?? false
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
         showReviews = defaults.object(forKey: "showReviews") as? Bool ?? true
         showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
@@ -60,6 +75,8 @@ final class AppConfig {
         showReadingDates = defaults.object(forKey: "showReadingDates") as? Bool ?? true
         showAbandoned = defaults.object(forKey: "showAbandoned") as? Bool ?? true
         showExport = defaults.object(forKey: "showExport") as? Bool ?? true
+        showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
+        showArchive = defaults.object(forKey: "showArchive") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 
