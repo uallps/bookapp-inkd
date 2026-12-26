@@ -57,6 +57,7 @@ class ProgressPlugin
 class CategoriesPlugin
 class StatisticsPlugin
 class NotesPlugin
+class ReviewsPlugin
 class LoansPlugin
 class ReadingDatesPlugin
 class AbandonedPlugin
@@ -88,6 +89,8 @@ ViewPlugin <|.. ArchivePlugin
 LibraryFilterPlugin <|.. ArchivePlugin
 DataPlugin <|.. NotesPlugin
 ViewPlugin <|.. NotesPlugin
+DataPlugin <|.. ReviewsPlugin
+ViewPlugin <|.. ReviewsPlugin
 DataPlugin <|.. LoansPlugin
 ViewPlugin <|.. LoansPlugin
 DataPlugin <|.. ReadingDatesPlugin
@@ -105,6 +108,7 @@ CategoriesPlugin *-- PluginData
 FavoritesPlugin *-- PluginData
 ArchivePlugin *-- PluginData
 NotesPlugin *-- PluginData
+ReviewsPlugin *-- PluginData
 LoansPlugin *-- PluginData
 ReadingDatesPlugin *-- PluginData
 PluginData --> PluginStorageProvider
