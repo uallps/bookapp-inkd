@@ -34,7 +34,7 @@ Un producto es una selección de características, y cada característica es un 
 | Archivados | Archivar libros para ocultarlos de la biblioteca (**opcional**) | scheme `inkd Archivados` | `swift run --traits Archivados inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
-Pendientes de implementar: F5 y el resto de características originales.
+Funcionalidades basicas completadas y faltan por terminar algunas caracteristicas adicionales por terminar
 
 ## Arquitectura: plugins (sesiones 7 y 8)
 
