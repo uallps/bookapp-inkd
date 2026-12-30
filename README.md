@@ -32,6 +32,7 @@ Un producto es una selección de características, y cada característica es un 
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
 | Favoritos | Marcar libros como favoritos y filtrarlos (**opcional, no CORE**) | scheme `inkd Favoritos` | `swift run --traits Favoritos inkd` |
 | Archivados | Archivar libros para ocultarlos de la biblioteca (**opcional**) | scheme `inkd Archivados` | `swift run --traits Archivados inkd` |
+| Colecciones | Crear colecciones personalizadas y filtrar por colección (**opcional**) | Incluida en `inkd Completo` | `swift run --traits Colecciones inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
 Funcionalidades basicas completadas y faltan por terminar algunas caracteristicas adicionales 
