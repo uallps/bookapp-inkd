@@ -18,6 +18,7 @@ jobs:
     runs-on: macos-26
     strategy:
       fail-fast: false            # si falla un producto, los demás siguen
+      max-parallel: 2
       matrix:
         producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
     steps:
