@@ -18,8 +18,9 @@ jobs:
     runs-on: macos-26
     strategy:
       fail-fast: false            # si falla un producto, los demás siguen
+      max-parallel: 2
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
     steps:
       - uses: actions/checkout@v4
       # Primero las pruebas: si alguna falla, el job se para y no hay paquete.
@@ -29,7 +30,8 @@ jobs:
           # sus condiciones, las mismas que su target (SWIFT_ACTIVE_COMPILATION_CONDITIONS).
           case "${{ matrix.producto }}" in
             Base)          CONDICIONES="" ;;
-            Completo)      CONDICIONES="Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados" ;;
+            Completo)      CONDICIONES="Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Colecciones" ;;
+            Colecciones)   CONDICIONES="Colecciones" ;;
             *)             CONDICIONES="${{ matrix.producto }}" ;;
           esac
           xcodebuild test -project inkd.xcodeproj \
@@ -40,15 +42,20 @@ jobs:
       - name: Compilar
         run: |
           # El esquema de Xcode se llama como el producto («inkd Completo»).
-          if [ "${{ matrix.producto }}" = Base ]; then
+          if [ "${{ matrix.producto }}" = Base ] || [ "${{ matrix.producto }}" = Colecciones ]; then
             ESQUEMA="inkd"
           else
             ESQUEMA="inkd ${{ matrix.producto }}"
+          fi
+          FLAGS_XCODE=()
+          if [ "${{ matrix.producto }}" = Colecciones ]; then
+            FLAGS_XCODE=(SWIFT_ACTIVE_COMPILATION_CONDITIONS=Colecciones)
           fi
           xcodebuild -project inkd.xcodeproj \
             -scheme "$ESQUEMA" -configuration Release \
             -destination 'generic/platform=macOS' \
             -derivedDataPath build \
+            "${FLAGS_XCODE[@]}" \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
           APP=$(ls -d build/Build/Products/Release/*.app | head -n 1)
           # ditto comprime la .app conservando su firma y sus enlaces.
@@ -78,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar GTK 4
@@ -136,7 +143,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
     defaults:
       run:
         shell: pwsh

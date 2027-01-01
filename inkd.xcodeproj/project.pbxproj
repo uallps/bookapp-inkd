@@ -1584,7 +1584,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Colecciones $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1713,7 +1713,7 @@
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados $(inherited)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Colecciones $(inherited)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
