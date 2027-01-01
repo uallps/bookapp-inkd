@@ -26,7 +26,7 @@ echo "Datos de la app: $APP_DOCUMENTS"
 echo "Ajustes de la app: $APP_PREFERENCES"
 
 # Empezar sin datos guardados: libros (JSON) y ajustes (UserDefaults).
-rm -f "$APP_DOCUMENTS"/{books,notes,categories,loans,reading-dates,abandoned,favorites,archive}.json "$APP_PREFERENCES"
+rm -f "$APP_DOCUMENTS"/{books,notes,reviews,categories,loans,reading-dates,abandoned,favorites,archive}.json "$APP_PREFERENCES"
 
 start() { "$BIN" > "$OUT/app.log" 2>&1 & APP=$!; sleep 8; }
 shot()  { import -window root "$OUT/$1.png"; echo "captura: $OUT/$1.png"; }

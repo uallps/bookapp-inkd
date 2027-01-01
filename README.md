@@ -24,6 +24,7 @@ Un producto es una selección de características, y cada característica es un 
 | Progreso | Progreso de lectura: páginas y porcentaje (F1) | scheme `inkd Progreso` | `swift run --traits Progreso inkd` |
 | Notas | Notas y citas (F2) | scheme `inkd Notas` | `swift run --traits Notas inkd` |
 | Categorias | Categorías (F3) | scheme `inkd Categorias` | `swift run --traits Categorias inkd` |
+| Valoraciones | Valoraciones y reseñas (F4) | scheme `inkd Valoraciones` | `swift run --traits Valoraciones inkd` |
 | Estadisticas | Estadísticas: total y recuento por estado (F5) | scheme `inkd Estadisticas` | `swift run --traits Estadisticas inkd` |
 | Prestamos | Préstamos | scheme `inkd Prestamos` | `swift run --traits Prestamos inkd` |
 | FechasLectura | Fechas de lectura | scheme `inkd FechasLectura` | `swift run --traits FechasLectura inkd` |
@@ -31,10 +32,11 @@ Un producto es una selección de características, y cada característica es un 
 | Exportar | Exportar la biblioteca a CSV o Markdown | scheme `inkd Exportar` | `swift run --traits Exportar inkd` |
 | Favoritos | Marcar libros como favoritos y filtrarlos (**opcional, no CORE**) | scheme `inkd Favoritos` | `swift run --traits Favoritos inkd` |
 | Archivados | Archivar libros para ocultarlos de la biblioteca (**opcional**) | scheme `inkd Archivados` | `swift run --traits Archivados inkd` |
+| Colecciones | Crear colecciones personalizadas y filtrar por colección (**opcional**) | Incluida en `inkd Completo` | `swift run --traits Colecciones inkd` |
 | ObjetivoAnual | Objetivo anual: meta de libros leídos este año | scheme `inkd ObjetivoAnual` | `swift run --traits ObjetivoAnual inkd` |
 | Completo | Todas las anteriores (el «Premium») | scheme `inkd Completo` | `swift run --traits Completo inkd` |
 
-Pendientes de implementar: F4 y el resto de características originales.
+Funcionalidades basicas completadas y faltan por terminar algunas caracteristicas adicionales 
 
 ## Arquitectura: plugins (sesiones 7 y 8)
 
@@ -106,7 +108,7 @@ Los libros se guardan detrás del protocolo `BookStorageProvider`, con dos alter
 
 Cada plugin guarda sus datos aparte, siempre en JSON en Documentos: `progress.json`,
 `categories.json`,
-`notes.json`, `loans.json`, `reading-dates.json`, `abandoned.json`, `favorites.json`,
+`notes.json`, `reviews.json`, `loans.json`, `reading-dates.json`, `abandoned.json`, `favorites.json`,
 `archive.json` y `reading-goal.json`. Los datos de características que hubiera dentro de un `books.json` anterior
 a los plugins ya no se leen.
 
@@ -121,7 +123,7 @@ las de cada característica están dentro de su `#if` y solo existen en los prod
 | Dónde | Cómo |
 |---|---|
 | Xcode | `Cmd+U` con el scheme `inkd` (producto base, target `inkdTests`) |
-| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Progreso Notas Categorias Prestamos FechasLectura Abandonados Exportar Favoritos Archivados ObjetivoAnual"` |
+| Mac, otro producto | `xcodebuild test -project inkd.xcodeproj -scheme inkd -destination 'platform=macOS' SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG Progreso Notas Valoraciones Categorias Prestamos FechasLectura Abandonados Exportar Favoritos Archivados ObjetivoAnual"` |
 | Linux y Windows | `swift test` (base) o `swift test --traits Completo` |
 
 Qué se prueba, sin disco ni interfaz (los dobles están en `TestDoubles.swift`):

@@ -17,6 +17,10 @@ final class AppConfig {
     var showNotes: Bool {
         didSet { store(showNotes, forKey: "showNotes") }
     }
+    /// F4: mostrar la puntuación y reseña personal en la lista y el detalle.
+    var showReviews: Bool {
+        didSet { store(showReviews, forKey: "showReviews") }
+    }
     /// F3: mostrar la categoría en la lista.
     var showCategories: Bool {
         didSet { store(showCategories, forKey: "showCategories") }
@@ -50,6 +54,10 @@ final class AppConfig {
     var showArchive: Bool {
         didSet { store(showArchive, forKey: "showArchive") }
     }
+    /// Opcional: mostrar colecciones personalizadas y su filtro.
+    var showCollections: Bool {
+        didSet { store(showCollections, forKey: "showCollections") }
+    }
     /// Original: mostrar el objetivo anual debajo de la lista.
     var showReadingGoal: Bool {
         didSet { store(showReadingGoal, forKey: "showReadingGoal") }
@@ -72,6 +80,7 @@ final class AppConfig {
         // Se enciende en Ajustes y la elección se conserva en UserDefaults.
         showProgress = defaults.object(forKey: "showProgress") as? Bool ?? false
         showNotes = defaults.object(forKey: "showNotes") as? Bool ?? true
+        showReviews = defaults.object(forKey: "showReviews") as? Bool ?? true
         showCategories = defaults.object(forKey: "showCategories") as? Bool ?? true
         showStatistics = defaults.object(forKey: "showStatistics") as? Bool ?? true
         showLoans = defaults.object(forKey: "showLoans") as? Bool ?? true
@@ -80,6 +89,7 @@ final class AppConfig {
         showExport = defaults.object(forKey: "showExport") as? Bool ?? true
         showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
         showArchive = defaults.object(forKey: "showArchive") as? Bool ?? true
+        showCollections = defaults.object(forKey: "showCollections") as? Bool ?? true
         showReadingGoal = defaults.object(forKey: "showReadingGoal") as? Bool ?? true
         readingGoal = defaults.object(forKey: "readingGoal") as? Int ?? 12
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json

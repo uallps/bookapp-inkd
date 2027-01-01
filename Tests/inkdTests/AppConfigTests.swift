@@ -26,6 +26,7 @@ final class AppConfigTests {
         let config = AppConfig(defaults: defaults)
 
         #expect(config.showNotes)
+        #expect(config.showReviews)
         #expect(config.showCategories)
         #expect(config.showLoans)
         #expect(config.showReadingDates)
@@ -42,6 +43,7 @@ final class AppConfigTests {
     func changesArePersisted() {
         let config = AppConfig(defaults: defaults)
         config.showNotes = false
+        config.showReviews = false
         config.showAbandoned = false
         config.showFavorites = false
         config.showArchive = false
@@ -52,6 +54,7 @@ final class AppConfigTests {
         let reopened = AppConfig(defaults: defaults)
 
         #expect(reopened.showNotes == false)
+        #expect(reopened.showReviews == false)
         #expect(reopened.showAbandoned == false)
         #expect(reopened.showFavorites == false)
         #expect(reopened.showArchive == false)
