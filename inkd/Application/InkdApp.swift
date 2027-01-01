@@ -47,6 +47,9 @@ struct InkdApp: App {
 #if Colecciones
         PluginRegistry.shared.register(CollectionsPlugin(config: config))
 #endif
+#if ObjetivoAnual
+        PluginRegistry.shared.register(ReadingGoalPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 

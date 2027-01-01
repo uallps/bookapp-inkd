@@ -58,6 +58,14 @@ final class AppConfig {
     var showCollections: Bool {
         didSet { store(showCollections, forKey: "showCollections") }
     }
+    /// Original: mostrar el objetivo anual debajo de la lista.
+    var showReadingGoal: Bool {
+        didSet { store(showReadingGoal, forKey: "showReadingGoal") }
+    }
+    /// Original: cuántos libros se quieren leer este año (la meta del objetivo anual).
+    var readingGoal: Int {
+        didSet { store(readingGoal, forKey: "readingGoal") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -82,6 +90,8 @@ final class AppConfig {
         showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
         showArchive = defaults.object(forKey: "showArchive") as? Bool ?? true
         showCollections = defaults.object(forKey: "showCollections") as? Bool ?? true
+        showReadingGoal = defaults.object(forKey: "showReadingGoal") as? Bool ?? true
+        readingGoal = defaults.object(forKey: "readingGoal") as? Int ?? 12
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

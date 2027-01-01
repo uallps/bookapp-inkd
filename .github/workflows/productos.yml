@@ -20,7 +20,7 @@ jobs:
       fail-fast: false            # si falla un producto, los demás siguen
       max-parallel: 2
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, ObjetivoAnual, Completo]
     steps:
       - uses: actions/checkout@v4
       # Primero las pruebas: si alguna falla, el job se para y no hay paquete.
@@ -30,7 +30,7 @@ jobs:
           # sus condiciones, las mismas que su target (SWIFT_ACTIVE_COMPILATION_CONDITIONS).
           case "${{ matrix.producto }}" in
             Base)          CONDICIONES="" ;;
-            Completo)      CONDICIONES="Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Colecciones" ;;
+            Completo)      CONDICIONES="Progreso Notas Valoraciones Categorias Estadisticas Prestamos FechasLectura Abandonados Exportar Favoritos Archivados Colecciones ObjetivoAnual" ;;
             Colecciones)   CONDICIONES="Colecciones" ;;
             *)             CONDICIONES="${{ matrix.producto }}" ;;
           esac
@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, ObjetivoAnual, Completo]
     steps:
       - uses: actions/checkout@v4
       - name: Instalar GTK 4
@@ -143,7 +143,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, Completo]
+        producto: [Base, Progreso, Notas, Valoraciones, Categorias, Estadisticas, Prestamos, FechasLectura, Abandonados, Exportar, Favoritos, Archivados, Colecciones, ObjetivoAnual, Completo]
     defaults:
       run:
         shell: pwsh
