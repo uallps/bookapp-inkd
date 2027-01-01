@@ -58,6 +58,10 @@ final class AppConfig {
     var showCollections: Bool {
         didSet { store(showCollections, forKey: "showCollections") }
     }
+    /// Original: mostrar el formato, la editorial y el idioma, y su filtro.
+    var showEdition: Bool {
+        didSet { store(showEdition, forKey: "showEdition") }
+    }
 
     /// Dónde se guardan los libros. En UserDefaults se guarda su nombre ("JSON", "SwiftData").
     var storageType: StorageType {
@@ -82,6 +86,7 @@ final class AppConfig {
         showFavorites = defaults.object(forKey: "showFavorites") as? Bool ?? true
         showArchive = defaults.object(forKey: "showArchive") as? Bool ?? true
         showCollections = defaults.object(forKey: "showCollections") as? Bool ?? true
+        showEdition = defaults.object(forKey: "showEdition") as? Bool ?? true
         storageType = StorageType(rawValue: defaults.string(forKey: "storageType") ?? "") ?? .json
     }
 

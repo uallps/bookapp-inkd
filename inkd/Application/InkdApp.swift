@@ -47,6 +47,9 @@ struct InkdApp: App {
 #if Colecciones
         PluginRegistry.shared.register(CollectionsPlugin(config: config))
 #endif
+#if Edicion
+        PluginRegistry.shared.register(EditionPlugin(config: config))
+#endif
         _config = State(wrappedValue: config)
     }
 

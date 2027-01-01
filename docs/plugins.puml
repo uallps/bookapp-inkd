@@ -64,6 +64,7 @@ class AbandonedPlugin
 class ExportPlugin
 class FavoritesPlugin
 class ArchivePlugin
+class EditionPlugin
 
 LibraryViewModel ..> PluginRegistry : avisa
 LibraryView ..> PluginRegistry
@@ -84,6 +85,9 @@ LibraryFilterPlugin <|.. CategoriesPlugin
 DataPlugin <|.. FavoritesPlugin
 ViewPlugin <|.. FavoritesPlugin
 LibraryFilterPlugin <|.. FavoritesPlugin
+DataPlugin <|.. EditionPlugin
+ViewPlugin <|.. EditionPlugin
+LibraryFilterPlugin <|.. EditionPlugin
 DataPlugin <|.. ArchivePlugin
 ViewPlugin <|.. ArchivePlugin
 LibraryFilterPlugin <|.. ArchivePlugin
@@ -106,6 +110,7 @@ AbandonedPlugin *-- PluginData
 ProgressPlugin *-- PluginData
 CategoriesPlugin *-- PluginData
 FavoritesPlugin *-- PluginData
+EditionPlugin *-- PluginData
 ArchivePlugin *-- PluginData
 NotesPlugin *-- PluginData
 ReviewsPlugin *-- PluginData
